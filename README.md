@@ -1,101 +1,128 @@
-# CONECTA – Colaboração Inteligente
-## Documento Inicial de Visão e Requisitos
+# Conecta – Colaboração Inteligente
+## Documento de Visão e Requisitos
 
-**Projeto:** Conecta  
-**Contexto:** Empresa do segmento de benefícios  
-**Tipo de solução:** Ferramenta de colaboração e acompanhamento de atividades  
-**Versão:** 1.0 – Levantamento inicial
+**Versão:** 1.2  
+**Projeto:** Conecta – Colaboração Inteligente  
+**Disciplina:** AI-Driven Software Engineering  
+**Curso:** Gestão de TI – UniFECAF
 
-### 1. Visão do produto
+---
 
-O Conecta será uma ferramenta de colaboração online destinada a organizar e acompanhar as atividades das equipes de tecnologia de uma empresa de benefícios.
+## 1. Visão do produto
 
-A solução deverá facilitar a distribuição de demandas, a identificação dos responsáveis, o acompanhamento do andamento das atividades e a comunicação entre os profissionais envolvidos.
+O Conecta – Colaboração Inteligente é um protótipo acadêmico que tem como objetivo organizar e acompanhar o fluxo de demandas de uma equipe de Tecnologia da Informação, desde a entrada da solicitação até o desenvolvimento, testes, homologação e preparação para publicação.
 
-### 2. Problema identificado
+A proposta é oferecer uma visão organizada das demandas, permitindo acompanhar suas etapas, prioridades, responsáveis, estimativas e andamento.
 
-A organização possui quatro equipes de desenvolvimento e diferentes profissionais envolvidos no ciclo de entrega de software.
+O projeto também busca demonstrar como ferramentas de Inteligência Artificial podem apoiar o desenvolvimento de software, contribuindo para a produtividade, qualidade do código e automação de testes.
 
-A necessidade é melhorar a visibilidade das demandas, facilitar o acompanhamento do trabalho e apoiar a colaboração entre as equipes, evitando falta de informação, dificuldade de priorização e demora na identificação de impedimentos.
+## 2. Problema identificado
 
-### 3. Estrutura organizacional considerada
+Em equipes de desenvolvimento de software, as demandas passam por diferentes etapas e profissionais. Quando não existe uma visão centralizada do processo, pode haver dificuldade para acompanhar o andamento das atividades, identificar impedimentos, visualizar prioridades e compreender o que está pendente.
 
-A estrutura informada é composta por:
+Entre os principais desafios identificados estão:
 
-- 1 Product Owner (PO);
-- 4 equipes de desenvolvimento;
-- Aproximadamente 4 desenvolvedores por equipe;
-- 1 profissional de QA por equipe;
-- 1 profissional de UX por equipe;
-- 1 líder técnico por equipe;
-- 1 área de infraestrutura;
-- 1 diretor.
+- Organização e priorização das demandas.
+- Acompanhamento das atividades durante as Sprints.
+- Visibilidade sobre o andamento das tarefas.
+- Identificação de impedimentos e atrasos.
+- Controle das etapas de desenvolvimento, revisão e testes.
+- Comunicação entre Produto, UX, Desenvolvimento, Qualidade e Infraestrutura.
+- Histórico das movimentações e decisões.
 
-### 4. Público e partes interessadas
+O Conecta propõe centralizar essas informações em um ambiente de acompanhamento.
 
-**Usuários principais:**
+## 3. Estrutura organizacional considerada
 
-- Colaboradores: profissionais que recebem, executam e atualizam atividades.
-- Líderes: profissionais que acompanham as equipes, distribuem atividades e identificam impedimentos.
+Para representar o cenário do projeto, considera-se uma estrutura composta por aproximadamente quatro equipes de desenvolvimento.
 
-**Partes interessadas:**
+Cada equipe possui, em média:
 
-- Product Owner: responsável pela visão, priorização e alinhamento das demandas do produto.
-- Líderes técnicos: acompanham o desenvolvimento e apoiam decisões técnicas.
-- QA: atua na qualidade e validação das entregas.
-- UX: participa das atividades relacionadas à experiência do usuário.
-- Infraestrutura: apoia as necessidades de ambientes e operação.
-- Diretor: acompanha resultados e visão geral da operação.
+- 4 desenvolvedores;
+- 1 profissional de QA;
+- 1 profissional de UX;
+- 1 líder técnico.
 
-### 5. Objetivo do sistema
+Além das equipes, participam do processo:
 
-Disponibilizar uma visão organizada das atividades das equipes, permitindo acompanhar responsáveis, prioridades, status e evolução das demandas.
+- Product Owner (PO);
+- Infraestrutura;
+- Diretoria de TI.
 
-### 6. Requisitos funcionais iniciais
+O sistema deverá considerar os diferentes participantes e suas responsabilidades no fluxo de trabalho.
+
+## 4. Público e partes interessadas
+
+O público principal do Conecta é formado por colaboradores e líderes envolvidos no processo de desenvolvimento de software.
+
+**Principais partes interessadas:**
+
+- **Product Owner:** analisa demandas, organiza o backlog, participa do Discovery e define as prioridades.
+- **UX:** participa do Discovery e contribui para a compreensão das necessidades dos usuários e das soluções.
+- **Desenvolvedores:** executam as atividades de desenvolvimento e participam das etapas de revisão e correção.
+- **QA:** realiza os testes e valida as funcionalidades.
+- **Líder técnico:** orienta tecnicamente a equipe, acompanha o processo e gerencia o controle do deploy.
+- **Infraestrutura:** executa o deploy nos ambientes.
+- **Diretoria de TI:** acompanha as demandas e pode solicitar novas necessidades.
+
+## 5. Fluxo de trabalho proposto
+
+O Conecta considera o seguinte fluxo para representar o processo de desenvolvimento:
+
+1. **Entrada da demanda:** as solicitações podem chegar por chamados registrados no Freshdesk, solicitações da Diretoria de TI ou levantamento de necessidades com os usuários.
+2. **Classificação:** as demandas encaminhadas para desenvolvimento são classificadas como N3 – Desenvolvimento.
+3. **Análise do PO:** o Product Owner analisa a solicitação e avalia sua necessidade.
+4. **Discovery:** o PO e o profissional de UX aprofundam o entendimento da demanda.
+5. **Roadmap e priorização:** as demandas são organizadas conforme suas prioridades.
+6. **Planejamento da Sprint:** o PO seleciona as demandas que poderão entrar na Sprint, considerando o ciclo de duas semanas.
+7. **Planning Poker:** a equipe participa da estimativa das atividades por meio de pontos.
+8. **Organização das atividades:** o PO registra as tarefas na Sprint e os desenvolvedores se organizam para executar o trabalho.
+9. **Desenvolvimento:** os desenvolvedores implementam as funcionalidades.
+10. **Code Review:** o código passa por revisão.
+11. **Testes:** o QA realiza as validações necessárias.
+12. **Homologação:** a funcionalidade é encaminhada para validação no ambiente de homologação.
+13. **Pronto para publicar:** após as validações, a demanda fica preparada para publicação.
+14. **Deploy:** a Infraestrutura executa a publicação, com acompanhamento e controle do líder técnico.
+
+O protótipo inicial representará esse fluxo internamente, sem integração real com Freshdesk ou Jira.
+
+## 6. Requisitos funcionais
+
+Os requisitos funcionais descrevem as funcionalidades que o sistema deverá oferecer.
 
 | Código | Requisito |
 |---|---|
-| RF01 | O sistema deverá permitir cadastrar demandas e tarefas. |
-| RF02 | O sistema deverá permitir identificar a equipe responsável. |
-| RF03 | O sistema deverá permitir atribuir um responsável à atividade. |
-| RF04 | O sistema deverá permitir definir prioridade. |
-| RF05 | O sistema deverá permitir atualizar o status da atividade. |
-| RF06 | O sistema deverá permitir consultar atividades por equipe. |
-| RF07 | O sistema deverá permitir visualizar atividades em andamento e concluídas. |
-| RF08 | O sistema deverá permitir identificar atividades impedidas ou atrasadas. |
+| RF01 | Permitir cadastrar demandas e tarefas. |
+| RF02 | Registrar a origem da demanda, o chamado, o solicitante e a classificação. |
+| RF03 | Permitir que o PO consulte e analise as demandas cadastradas. |
+| RF04 | Permitir registrar informações relacionadas ao Discovery. |
+| RF05 | Permitir organizar e priorizar demandas para o roadmap. |
+| RF06 | Permitir criar e organizar Sprints com duração de duas semanas. |
+| RF07 | Permitir associar equipe e responsáveis às demandas e tarefas. |
+| RF08 | Permitir registrar estimativas das atividades em pontos, conforme o Planning Poker. |
+| RF09 | Permitir atualizar o status das tarefas e visualizar o andamento em um quadro de acompanhamento. |
+| RF10 | Permitir consultar as demandas por equipe. |
+| RF11 | Permitir visualizar atividades em andamento e concluídas. |
+| RF12 | Permitir registrar impedimentos e atrasos. |
+| RF13 | Permitir acompanhar as etapas de desenvolvimento, Code Review, testes, homologação e pronto para publicar. |
+| RF14 | Permitir acompanhar a situação do deploy. |
+| RF15 | Manter histórico das movimentações realizadas nas demandas e tarefas. |
 
-### 7. Requisitos não funcionais iniciais
+## 7. Requisitos não funcionais
 
-- RNF01 – Usabilidade: a interface deverá ser simples e intuitiva.
-- RNF02 – Organização: as informações deverão ser apresentadas de forma clara.
-- RNF03 – Segurança: o acesso deverá respeitar os perfis e permissões definidos.
-- RNF04 – Manutenibilidade: o código deverá ser organizado para facilitar alterações futuras.
-- RNF05 – Qualidade: as funcionalidades deverão possuir testes automatizados.
+Os requisitos não funcionais descrevem características de qualidade e funcionamento esperadas para o sistema.
 
-### 8. Escopo inicial do protótipo
+| Código | Requisito |
+|---|---|
+| RNF01 | O sistema deverá apresentar uma interface simples, intuitiva e de fácil utilização. |
+| RNF02 | As informações deverão ser organizadas de forma clara, facilitando o acompanhamento das demandas. |
+| RNF03 | O sistema deverá considerar segurança e controle de acesso conforme os perfis dos usuários. |
+| RNF04 | O código deverá ser organizado para facilitar manutenção e evolução do sistema. |
+| RNF05 | O projeto deverá utilizar testes automatizados para validar as funcionalidades implementadas. |
+| RNF06 | O sistema deverá manter consistência das informações e histórico das alterações realizadas. |
 
-O protótipo deverá demonstrar:
+## 8. Escopo inicial do protótipo
 
-- Cadastro e consulta de tarefas;
-- Organização por equipe;
-- Atribuição de responsáveis;
-- Priorização;
-- Atualização de status;
-- Execução automatizada de testes com GitHub Actions;
-- Apoio do GitHub Copilot na geração e revisão de código e testes.
+O desenvolvimento inicial do Conecta terá como foco demonstrar o acompanhamento das demandas de TI.
 
-### 9. Objetivo da aplicação de IA
-
-O GitHub Copilot será utilizado como assistente durante o desenvolvimento, apoiando a criação de código e testes automatizados.
-
-O GitHub Actions será configurado para executar os testes a cada alteração enviada ao repositório.
-
-A proposta é demonstrar como a combinação dessas ferramentas pode reduzir atividades repetitivas, antecipar a identificação de falhas e contribuir para a qualidade das entregas.
-
-### 10. Pontos ainda pendentes de definição
-
-- Como serão distribuídas e priorizadas as demandas?
-- O PO terá acesso próprio ao sistema?
-- Os líderes poderão visualizar todas as equipes ou apenas suas equipes?
-- A infraestrutura e a diretoria terão acesso a painéis específicos?
-- Será necessário registrar comentários e histórico das atividades?
+**Funcionalidades previstas para
