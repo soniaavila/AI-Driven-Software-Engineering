@@ -1,128 +1,185 @@
 # Conecta – Colaboração Inteligente
-## Documento de Visão e Requisitos
 
-**Versão:** 1.2  
-**Projeto:** Conecta – Colaboração Inteligente  
-**Disciplina:** AI-Driven Software Engineering  
-**Curso:** Gestão de TI – UniFECAF
+## 1. Introdução
 
----
+O **Conecta – Colaboração Inteligente** é um projeto acadêmico desenvolvido na disciplina **AI-Driven Software Engineering**, do curso de Gestão de TI da UniFECAF.
 
-## 1. Visão do produto
+O projeto tem como objetivo demonstrar como a Inteligência Artificial pode contribuir para melhorar o processo de desenvolvimento de software, apoiando atividades como análise de requisitos, documentação, geração de código, testes e automação.
 
-O Conecta – Colaboração Inteligente é um protótipo acadêmico que tem como objetivo organizar e acompanhar o fluxo de demandas de uma equipe de Tecnologia da Informação, desde a entrada da solicitação até o desenvolvimento, testes, homologação e preparação para publicação.
+A proposta é desenvolver um protótipo para acompanhar o fluxo de demandas de Tecnologia da Informação (TI), desde a entrada e análise das solicitações até o desenvolvimento, testes, homologação e preparação para publicação.
 
-A proposta é oferecer uma visão organizada das demandas, permitindo acompanhar suas etapas, prioridades, responsáveis, estimativas e andamento.
+O Conecta busca representar um processo de trabalho mais organizado, oferecendo visibilidade sobre as demandas, suas etapas, prioridades e andamento.
 
-O projeto também busca demonstrar como ferramentas de Inteligência Artificial podem apoiar o desenvolvimento de software, contribuindo para a produtividade, qualidade do código e automação de testes.
+## 2. Análise do problema
 
-## 2. Problema identificado
+Equipes de desenvolvimento de software precisam lidar diariamente com diferentes solicitações, prioridades, prazos e atividades. Nesse cenário, acompanhar o andamento das demandas e manter a comunicação entre as áreas é fundamental.
 
-Em equipes de desenvolvimento de software, as demandas passam por diferentes etapas e profissionais. Quando não existe uma visão centralizada do processo, pode haver dificuldade para acompanhar o andamento das atividades, identificar impedimentos, visualizar prioridades e compreender o que está pendente.
+Entre os desafios relacionados ao desenvolvimento de software, destacam-se:
 
-Entre os principais desafios identificados estão:
+- Repetição de atividades durante o desenvolvimento.
+- Tempo elevado para escrever histórias e documentações.
+- Dificuldade de compreender códigos existentes.
+- Baixa cobertura de testes automatizados.
+- Demora na identificação de erros.
+- Falta de padronização entre os desenvolvedores.
+- Dependência de processos manuais para validação e entrega.
+- Necessidade de acompanhar as demandas e suas respectivas etapas.
 
-- Organização e priorização das demandas.
-- Acompanhamento das atividades durante as Sprints.
-- Visibilidade sobre o andamento das tarefas.
-- Identificação de impedimentos e atrasos.
-- Controle das etapas de desenvolvimento, revisão e testes.
-- Comunicação entre Produto, UX, Desenvolvimento, Qualidade e Infraestrutura.
-- Histórico das movimentações e decisões.
+Tradicionalmente, diversas atividades do desenvolvimento eram realizadas manualmente, desde a análise das necessidades do negócio, elaboração das histórias de usuário e definição dos fluxos até a programação, documentação e testes.
 
-O Conecta propõe centralizar essas informações em um ambiente de acompanhamento.
+Com a evolução das ferramentas de Inteligência Artificial, esse cenário vem se transformando. Atualmente, a IA pode apoiar diferentes etapas do ciclo de desenvolvimento, proporcionando mais agilidade, clareza e produtividade.
 
-## 3. Estrutura organizacional considerada
+Entretanto, a geração automática de conteúdo ou código não garante que a solução esteja correta, segura ou adequada às necessidades do negócio.
 
-Para representar o cenário do projeto, considera-se uma estrutura composta por aproximadamente quatro equipes de desenvolvimento.
+Por isso, é necessário manter a participação dos profissionais em todas as etapas, realizando análises, revisões, testes e validações.
 
-Cada equipe possui, em média:
+## 3. O papel da Inteligência Artificial no ciclo de desenvolvimento de software
 
-- 4 desenvolvedores;
-- 1 profissional de QA;
-- 1 profissional de UX;
-- 1 líder técnico.
+A Inteligência Artificial vem ampliando suas aplicações na Engenharia de Software. Seu uso não está limitado à geração de código, podendo contribuir desde a compreensão de uma necessidade de negócio até a entrega e manutenção de uma solução.
 
-Além das equipes, participam do processo:
+### 3.1 IA no levantamento de requisitos e análise de negócios
 
-- Product Owner (PO);
-- Infraestrutura;
-- Diretoria de TI.
+A IA pode auxiliar na interpretação das necessidades dos usuários, organização de requisitos, elaboração de histórias de usuário e identificação de regras de negócio.
 
-O sistema deverá considerar os diferentes participantes e suas responsabilidades no fluxo de trabalho.
+Também pode apoiar a criação de fluxos de processos, documentação funcional e protótipos de telas (*mockups*).
 
-## 4. Público e partes interessadas
+Esses recursos ajudam a tornar as necessidades mais claras para as equipes, reduzindo dúvidas e facilitando a comunicação entre as áreas de negócio, produto, UX e desenvolvimento.
 
-O público principal do Conecta é formado por colaboradores e líderes envolvidos no processo de desenvolvimento de software.
+### 3.2 Geração de código assistida por IA
 
-**Principais partes interessadas:**
+Ferramentas como GitHub Copilot e Claude podem auxiliar os desenvolvedores na criação de funções, estruturas de código, correção de erros e compreensão de sistemas existentes.
 
-- **Product Owner:** analisa demandas, organiza o backlog, participa do Discovery e define as prioridades.
-- **UX:** participa do Discovery e contribui para a compreensão das necessidades dos usuários e das soluções.
-- **Desenvolvedores:** executam as atividades de desenvolvimento e participam das etapas de revisão e correção.
-- **QA:** realiza os testes e valida as funcionalidades.
-- **Líder técnico:** orienta tecnicamente a equipe, acompanha o processo e gerencia o controle do deploy.
-- **Infraestrutura:** executa o deploy nos ambientes.
-- **Diretoria de TI:** acompanha as demandas e pode solicitar novas necessidades.
+Essas ferramentas também podem atuar como apoio ao desenvolvimento em formato de *pair programming*, sugerindo soluções e acelerando determinadas atividades.
 
-## 5. Fluxo de trabalho proposto
+Entretanto, o código gerado pela IA precisa ser revisado, testado e validado pelo desenvolvedor. A utilização dessas ferramentas não elimina a responsabilidade técnica sobre o software produzido.
 
-O Conecta considera o seguinte fluxo para representar o processo de desenvolvimento:
+### 3.3 Inteligência Artificial e testes de software
 
-1. **Entrada da demanda:** as solicitações podem chegar por chamados registrados no Freshdesk, solicitações da Diretoria de TI ou levantamento de necessidades com os usuários.
-2. **Classificação:** as demandas encaminhadas para desenvolvimento são classificadas como N3 – Desenvolvimento.
-3. **Análise do PO:** o Product Owner analisa a solicitação e avalia sua necessidade.
-4. **Discovery:** o PO e o profissional de UX aprofundam o entendimento da demanda.
-5. **Roadmap e priorização:** as demandas são organizadas conforme suas prioridades.
-6. **Planejamento da Sprint:** o PO seleciona as demandas que poderão entrar na Sprint, considerando o ciclo de duas semanas.
-7. **Planning Poker:** a equipe participa da estimativa das atividades por meio de pontos.
-8. **Organização das atividades:** o PO registra as tarefas na Sprint e os desenvolvedores se organizam para executar o trabalho.
-9. **Desenvolvimento:** os desenvolvedores implementam as funcionalidades.
-10. **Code Review:** o código passa por revisão.
-11. **Testes:** o QA realiza as validações necessárias.
-12. **Homologação:** a funcionalidade é encaminhada para validação no ambiente de homologação.
-13. **Pronto para publicar:** após as validações, a demanda fica preparada para publicação.
-14. **Deploy:** a Infraestrutura executa a publicação, com acompanhamento e controle do líder técnico.
+A IA também pode apoiar a criação de testes automatizados, sugerindo cenários de validação, identificando possíveis condições de erro e auxiliando na elaboração de testes unitários.
 
-O protótipo inicial representará esse fluxo internamente, sem integração real com Freshdesk ou Jira.
+Essa aplicação contribui para ampliar a cobertura de testes e identificar problemas antes que as funcionalidades sejam disponibilizadas aos usuários.
 
-## 6. Requisitos funcionais
+Ferramentas como Pytest permitem executar testes automatizados em projetos Python, enquanto a IA pode auxiliar na elaboração e manutenção desses testes.
 
-Os requisitos funcionais descrevem as funcionalidades que o sistema deverá oferecer.
+### 3.4 Automação e CI/CD
 
-| Código | Requisito |
-|---|---|
-| RF01 | Permitir cadastrar demandas e tarefas. |
-| RF02 | Registrar a origem da demanda, o chamado, o solicitante e a classificação. |
-| RF03 | Permitir que o PO consulte e analise as demandas cadastradas. |
-| RF04 | Permitir registrar informações relacionadas ao Discovery. |
-| RF05 | Permitir organizar e priorizar demandas para o roadmap. |
-| RF06 | Permitir criar e organizar Sprints com duração de duas semanas. |
-| RF07 | Permitir associar equipe e responsáveis às demandas e tarefas. |
-| RF08 | Permitir registrar estimativas das atividades em pontos, conforme o Planning Poker. |
-| RF09 | Permitir atualizar o status das tarefas e visualizar o andamento em um quadro de acompanhamento. |
-| RF10 | Permitir consultar as demandas por equipe. |
-| RF11 | Permitir visualizar atividades em andamento e concluídas. |
-| RF12 | Permitir registrar impedimentos e atrasos. |
-| RF13 | Permitir acompanhar as etapas de desenvolvimento, Code Review, testes, homologação e pronto para publicar. |
-| RF14 | Permitir acompanhar a situação do deploy. |
-| RF15 | Manter histórico das movimentações realizadas nas demandas e tarefas. |
+A integração e a entrega contínuas, conhecidas como CI/CD, permitem automatizar etapas do processo de desenvolvimento, como execução de testes, construção de aplicações e preparação de versões para implantação.
 
-## 7. Requisitos não funcionais
+O GitHub Actions possibilita criar fluxos automatizados associados ao repositório do projeto. Dessa forma, determinadas verificações podem ser executadas automaticamente sempre que alterações são enviadas ao código.
 
-Os requisitos não funcionais descrevem características de qualidade e funcionamento esperadas para o sistema.
+A automação reduz atividades manuais, melhora a consistência do processo e contribui para que problemas sejam identificados mais cedo.
 
-| Código | Requisito |
-|---|---|
-| RNF01 | O sistema deverá apresentar uma interface simples, intuitiva e de fácil utilização. |
-| RNF02 | As informações deverão ser organizadas de forma clara, facilitando o acompanhamento das demandas. |
-| RNF03 | O sistema deverá considerar segurança e controle de acesso conforme os perfis dos usuários. |
-| RNF04 | O código deverá ser organizado para facilitar manutenção e evolução do sistema. |
-| RNF05 | O projeto deverá utilizar testes automatizados para validar as funcionalidades implementadas. |
-| RNF06 | O sistema deverá manter consistência das informações e histórico das alterações realizadas. |
+### 3.5 Segurança e responsabilidade no uso da IA
 
-## 8. Escopo inicial do protótipo
+Apesar dos benefícios, a utilização da Inteligência Artificial no desenvolvimento exige cuidados.
 
-O desenvolvimento inicial do Conecta terá como foco demonstrar o acompanhamento das demandas de TI.
+Não basta solicitar que uma ferramenta gere um código e utilizá-lo diretamente no sistema. É necessário compreender o que está sendo produzido, verificar se atende aos requisitos e avaliar possíveis falhas ou vulnerabilidades.
 
-**Funcionalidades previstas para
+Entre os principais cuidados estão:
+
+- Revisar todo código gerado por IA antes de utilizá-lo.
+- Validar se a solução atende às regras de negócio.
+- Executar testes para identificar possíveis falhas.
+- Avaliar vulnerabilidades e riscos de segurança.
+- Não compartilhar senhas, tokens, credenciais ou dados confidenciais com ferramentas de IA sem autorização e controles adequados.
+- Garantir que as alterações não prejudiquem funcionalidades existentes.
+- Manter a responsabilidade técnica e a decisão final com os profissionais envolvidos.
+
+A IA deve ser utilizada como uma ferramenta de apoio, e não como substituta do conhecimento, da análise crítica e da responsabilidade dos profissionais.
+
+## 4. Pesquisa de caso real: experiências de desenvolvedores da Green Card S/A
+
+Para aproximar a discussão teórica da realidade profissional, foram coletados depoimentos de dois desenvolvedores da Green Card S/A sobre a utilização de ferramentas de Inteligência Artificial e automação no desenvolvimento de software.
+
+### 4.1 Experiência com GitHub Copilot e Bitbucket Pipelines
+
+Guilherme Rodrigues Mayer relatou sua experiência com o GitHub Copilot, utilizado como ferramenta de *pair programming*. Segundo seu depoimento, a ferramenta proporcionou ganhos de velocidade tanto na escrita de pequenos trechos de código quanto na execução de tarefas maiores.
+
+O desenvolvedor estimou uma aceleração de aproximadamente 20% a 30% no desenvolvimento durante sua experiência com a ferramenta.
+
+Também destacou sua utilização na criação de uma prova de conceito de uma API de autenticação, incluindo a documentação técnica em arquivos Markdown.
+
+Posteriormente, a equipe adotou o Claude, considerando que o Copilot apresentava menor ganho em determinadas atividades e elevado consumo de tokens.
+
+Para os processos de CI/CD, o desenvolvedor informou a utilização do Bitbucket Pipelines, solução da Atlassian que oferece recursos de automação semelhantes aos do GitHub Actions.
+
+### 4.2 Experiência com Claude e Bitbucket Pipelines
+
+Gabriel Dutra de Oliveira informou que a equipe utiliza o Claude como alternativa ao GitHub Copilot para apoiar o desenvolvimento assistido por IA, trabalhando também com uma abordagem orientada por especificações (*Spec-Driven*).
+
+Segundo o depoimento, a ferramenta contribui para aumentar a produtividade, auxiliar na compreensão de códigos legados e apoiar a elaboração da documentação técnica dos projetos.
+
+Em relação à automação, informou que a equipe utiliza Bitbucket Pipelines para automatizar processos de construção de imagens dos projetos e deploy nos ambientes.
+
+### 4.3 Análise dos depoimentos
+
+Os relatos demonstram que a adoção de Inteligência Artificial pode contribuir para a produtividade dos desenvolvedores, especialmente na geração de código, compreensão de sistemas existentes e documentação técnica.
+
+Também evidenciam que a escolha das ferramentas depende das necessidades da equipe, da natureza das atividades e dos resultados observados na prática.
+
+Outro ponto importante é a automação dos processos de build e deploy. Embora os profissionais utilizem Bitbucket Pipelines em vez de GitHub Actions, os relatos demonstram a aplicação prática de conceitos de CI/CD.
+
+O depoimento de Guilherme apresenta uma estimativa de ganho de velocidade entre 20% e 30% em sua experiência com GitHub Copilot. Esse resultado é um relato individual, não uma medição independente de produtividade da empresa.
+
+Os depoimentos reforçam que a tecnologia pode apoiar o trabalho dos profissionais, mas a qualidade das entregas depende também de análise, conhecimento técnico, revisão e validação humana.
+
+## 5. O projeto Conecta – Colaboração Inteligente
+
+O Conecta propõe um protótipo para representar o acompanhamento de demandas de TI, considerando as etapas e responsabilidades envolvidas no processo de desenvolvimento de software.
+
+O fluxo de trabalho utilizado como referência considera as seguintes etapas:
+
+1. **Entrada da demanda:** as solicitações podem chegar pelo Freshdesk, por solicitações da diretoria de TI ou por levantamentos realizados com os usuários.
+2. **Classificação:** as demandas são encaminhadas para a categoria N3 – Desenvolvimento.
+3. **Análise do Product Owner (PO):** avaliação inicial da solicitação e inclusão no backlog.
+4. **Discovery:** análise realizada pelo PO em conjunto com UX para compreender a necessidade e estruturar a solução.
+5. **Roadmap e priorização:** organização das demandas conforme sua prioridade.
+6. **Planejamento da Sprint:** seleção das demandas que serão trabalhadas em ciclos de duas semanas.
+7. **Estimativa:** utilização de Planning Poker para estimar o esforço das atividades em pontos.
+8. **Organização das tarefas:** registro das atividades na Sprint, com autonomia dos desenvolvedores para se organizarem na execução.
+9. **Desenvolvimento:** implementação das funcionalidades.
+10. **Code Review:** revisão do código desenvolvido.
+11. **Testes:** validação das funcionalidades pela equipe responsável.
+12. **Homologação:** avaliação da solução antes da publicação.
+13. **Pronto para publicar:** etapa em que a demanda está preparada para implantação.
+14. **Deploy:** processo de publicação executado pela equipe de infraestrutura, com acompanhamento e controle do líder técnico.
+
+O acompanhamento dessas etapas permite visualizar a evolução das demandas e identificar possíveis pendências, impedimentos e atrasos.
+
+### 5.1 Aplicação dos conceitos de IA no Conecta
+
+O projeto pretende aplicar os conceitos estudados na disciplina por meio de ferramentas e práticas de desenvolvimento assistido por Inteligência Artificial.
+
+Entre as tecnologias previstas estão:
+
+- **Python:** linguagem utilizada no desenvolvimento do protótipo.
+- **GitHub Copilot:** apoio à geração e compreensão de código.
+- **Pytest:** execução de testes automatizados.
+- **GitHub Actions:** automação da execução dos testes no repositório.
+- **Git e GitHub:** versionamento e armazenamento do código-fonte.
+
+A proposta é utilizar a IA como apoio ao desenvolvimento, mantendo a revisão humana e a validação das funcionalidades.
+
+### 5.2 Escopo do protótipo
+
+Na versão inicial, o Conecta será desenvolvido como um protótipo acadêmico para demonstrar o acompanhamento das demandas e suas etapas.
+
+O projeto não prevê, inicialmente, integração real com Freshdesk ou Jira, nem execução de deploy em ambientes corporativos.
+
+O objetivo é representar o fluxo de trabalho de forma organizada e demonstrar a aplicação dos conceitos de Engenharia de Software com apoio de IA.
+
+Os requisitos funcionais e não funcionais, assim como os detalhes do escopo, estão descritos no arquivo [`DOCUMENTO_REQUISITOS.md`](DOCUMENTO_REQUISITOS.md).
+
+## 6. Considerações finais
+
+A Inteligência Artificial representa uma evolução importante na Engenharia de Software, ampliando as possibilidades de automação e apoio às equipes de desenvolvimento.
+
+Sua aplicação vai além da geração de código, alcançando atividades de análise de negócios, levantamento de requisitos, documentação, prototipação, testes e automação de entregas.
+
+As experiências profissionais apresentadas demonstram que essas ferramentas já fazem parte da rotina de desenvolvimento e podem contribuir para melhorar a produtividade e apoiar a compreensão de sistemas.
+
+Entretanto, produtividade não deve ser avaliada apenas pela velocidade de produção. É fundamental garantir que as soluções sejam compreendidas, testadas, seguras e adequadas às necessidades dos usuários.
+
+O Conecta busca aplicar esses conceitos em um protótipo que represente o acompanhamento de demandas de TI, demonstrando como organização, automação, testes e Inteligência Artificial podem trabalhar em conjunto.
+
+O principal aprendizado é que a IA deve trabalhar em parceria com os profissionais, potencializando suas capacidades e contribuindo para um processo de desenvolvimento mais eficiente, organizado e responsável.
