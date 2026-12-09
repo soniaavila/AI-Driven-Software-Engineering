@@ -1,8 +1,8 @@
-
 # Conecta – Colaboração Inteligente
+
 ## Documento de Visão e Requisitos
 
-**Versão:** 1.2  
+**Versão:** 1.3  
 **Projeto:** Conecta – Colaboração Inteligente  
 **Disciplina:** AI-Driven Software Engineering  
 **Curso:** Gestão de TI – UniFECAF
@@ -13,7 +13,7 @@
 
 O Conecta – Colaboração Inteligente é um protótipo acadêmico que tem como objetivo organizar e acompanhar o fluxo de demandas de uma equipe de Tecnologia da Informação, desde a entrada da solicitação até o desenvolvimento, testes, homologação e preparação para publicação.
 
-A proposta é oferecer uma visão organizada das demandas, permitindo acompanhar suas etapas, prioridades, responsáveis, estimativas e andamento.
+A proposta é oferecer uma visão organizada das demandas, permitindo acompanhar suas etapas, prioridades, equipes envolvidas, estimativas e andamento.
 
 O projeto também busca demonstrar como ferramentas de Inteligência Artificial podem apoiar o desenvolvimento de software, contribuindo para a produtividade, qualidade do código e automação de testes.
 
@@ -99,14 +99,14 @@ Os requisitos funcionais descrevem as funcionalidades que o sistema deverá ofer
 | RF04 | Permitir registrar informações relacionadas ao Discovery. |
 | RF05 | Permitir organizar e priorizar demandas para o roadmap. |
 | RF06 | Permitir criar e organizar Sprints com duração de duas semanas. |
-| RF07 | Permitir associar equipe e responsáveis às demandas e tarefas. |
+| RF07 | Permitir associar equipes às demandas e registrar os responsáveis envolvidos no acompanhamento das atividades. |
 | RF08 | Permitir registrar estimativas das atividades em pontos, conforme o Planning Poker. |
 | RF09 | Permitir atualizar o status das tarefas e visualizar o andamento em um quadro de acompanhamento. |
 | RF10 | Permitir consultar as demandas por equipe. |
 | RF11 | Permitir visualizar atividades em andamento e concluídas. |
 | RF12 | Permitir registrar impedimentos e atrasos. |
 | RF13 | Permitir acompanhar as etapas de desenvolvimento, Code Review, testes, homologação e pronto para publicar. |
-| RF14 | Permitir acompanhar a situação do deploy. |
+| RF14 | Permitir acompanhar a situação do deploy por meio do registro de seu status no sistema. |
 | RF15 | Manter histórico das movimentações realizadas nas demandas e tarefas. |
 
 ## 7. Requisitos não funcionais
@@ -130,13 +130,16 @@ O desenvolvimento inicial do Conecta terá como foco demonstrar o acompanhamento
 
 - Cadastro de demandas.
 - Consulta e visualização das demandas.
-- Organização por equipe.
+- Registro de informações relacionadas ao Discovery.
+- Organização das demandas por equipe.
 - Controle de prioridades.
 - Organização de Sprints.
+- Registro de estimativas das atividades em pontos.
 - Acompanhamento das etapas do fluxo.
 - Atualização de status.
-- Registro de impedimentos.
-- Histórico de movimentações.
+- Registro de impedimentos e atrasos.
+- Acompanhamento da situação do deploy.
+- Histórico das movimentações.
 
 O projeto será desenvolvido de forma incremental, permitindo que novas funcionalidades sejam adicionadas conforme a evolução do trabalho.
 
@@ -146,6 +149,7 @@ O projeto será desenvolvido de forma incremental, permitindo que novas funciona
 - Não haverá integração real com o Jira.
 - Não haverá execução real de deploy em ambientes corporativos.
 - O fluxo será representado dentro do próprio Conecta para fins acadêmicos.
+- O acompanhamento do deploy será realizado por meio do registro de seu status no sistema, sem integração ou execução real da publicação nos ambientes corporativos.
 
 ## 9. Aplicação da Inteligência Artificial no projeto
 
@@ -176,8 +180,6 @@ Após a implementação do protótipo inicial, poderão ser avaliadas novas func
 - Indicadores de acompanhamento das Sprints e das equipes.
 
 Esses itens serão avaliados conforme a evolução do projeto e não representam funcionalidades obrigatórias da primeira versão.
-
----
 
 ## 11. Considerações finais
 
