@@ -1,4 +1,4 @@
-# CollabFlow AI
+# Conecta – Colaboração inteligente
 
 ## Protótipo de desenvolvimento de software assistido por Inteligência Artificial
 
