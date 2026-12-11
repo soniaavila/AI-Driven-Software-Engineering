@@ -1,3 +1,5 @@
+![Testes automatizados](https://github.com/soniaavila/AI-Driven-Software-Engineering/actions/workflows/testes.yml/badge.svg)
+
 # Conecta – Colaboração Inteligente
 
 ## 1. Introdução
