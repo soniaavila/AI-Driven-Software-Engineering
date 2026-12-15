@@ -62,3 +62,67 @@ def test_status_atual_com_tipo_invalido(entrada_invalida):
 def test_novo_status_com_tipo_invalido(entrada_invalida):
     # Verifica que None, números e listas não são aceitos como novo status.
     assert validar_mudanca_status("Backlog", entrada_invalida) is False
+
+
+@pytest.mark.parametrize(
+    ("status_atual", "novo_status"),
+    [
+        ("Backlog", "Discovery"),
+        ("Discovery", "Planejamento"),
+        ("Planejamento", "Desenvolvimento"),
+        ("Desenvolvimento", "Code Review"),
+        ("Code Review", "Testes"),
+        ("Testes", "Homologação"),
+        ("Homologação", "Pronto para publicar"),
+        ("Pronto para publicar", "Deploy"),
+    ],
+)
+def test_todas_as_mudancas_validas(status_atual, novo_status):
+    # Verifica todas as mudanças consecutivas do fluxo de desenvolvimento.
+    assert validar_mudanca_status(status_atual, novo_status) is True
+
+
+def test_status_atual_inexistente():
+    # Verifica que um status atual fora das etapas do fluxo é rejeitado.
+    assert validar_mudanca_status("Status inexistente", "Discovery") is False
+
+
+@pytest.mark.parametrize(
+    ("status_atual", "novo_status"),
+    [
+        ("Deploy", "Deploy"),
+        ("Deploy", "Backlog"),
+    ],
+)
+def test_limite_do_fluxo_no_deploy(status_atual, novo_status):
+    # Verifica que a última etapa não permite mudança para outra etapa.
+    assert validar_mudanca_status(status_atual, novo_status) is False
+
+
+@pytest.mark.parametrize(
+    ("status_atual", "novo_status"),
+    [
+        ("", "Discovery"),
+        ("Backlog", ""),
+        ("", ""),
+    ],
+)
+def test_strings_vazias_sao_invalidas(status_atual, novo_status):
+    # Verifica que strings vazias não são aceitas em nenhum dos parâmetros.
+    assert validar_mudanca_status(status_atual, novo_status) is False
+
+
+@pytest.mark.parametrize(
+    ("status_atual", "novo_status"),
+    [
+        ("backlog", "Discovery"),
+        (" Backlog", "Discovery"),
+        ("Backlog ", "Discovery"),
+        ("Backlog", "discovery"),
+        ("Backlog", " Discovery"),
+        ("Backlog", "Discovery "),
+    ],
+)
+def test_status_exigem_correspondencia_exata(status_atual, novo_status):
+    # Verifica que caixa diferente ou espaços alteram o nome do status.
+    assert validar_mudanca_status(status_atual, novo_status) is False

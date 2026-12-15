@@ -1,4 +1,3 @@
-
 # Histórico de utilização da Inteligência Artificial – Projeto Conecta
 
 ## 1. Objetivo
@@ -7,8 +6,8 @@ Registrar as interações realizadas com ferramentas de Inteligência Artificial
 
 ## 2. Ferramentas utilizadas
 
-- ChatGPT: apoio ao planejamento, requisitos e elaboração de prompts.
-- GitHub Copilot: apoio à análise do código, implementação e criação de testes automatizados.
+- **ChatGPT:** apoio ao planejamento, requisitos e elaboração de prompts.
+- **GitHub Copilot:** apoio à análise do código e à criação e ampliação de testes automatizados.
 
 ## 3. Interações com GitHub Copilot
 
@@ -26,18 +25,26 @@ Registrar as interações realizadas com ferramentas de Inteligência Artificial
 
 **Resultado:** identificação da necessidade de ampliar a cobertura de testes e formalizar o contrato de tipos.
 
-### Interação 3 – Ampliação dos testes automatizados
+### Interação 3 – Testes com tipos de dados inválidos
 
 **Objetivo:** testar entradas de tipos diferentes de texto.
 
 **Cenários adicionados:**
-- None;
+- `None`;
 - Números;
 - Listas.
 
 **Arquivo alterado:** `Tests/test_regras.py`.
 
 **Validação:** 12 testes aprovados com Pytest.
+
+### Interação 4 – Ampliação da cobertura dos testes
+
+**Objetivo:** ampliar os testes automatizados da função `validar_mudanca_status()`, incluindo cenários adicionais e tipos de dados inválidos.
+
+**Resultado:** foram adicionados testes para todas as transições válidas, limites do fluxo, status inexistentes, strings vazias, espaços, diferenças entre maiúsculas e minúsculas e tipos inválidos.
+
+**Validação:** 32 testes aprovados com Pytest.
 
 ## 4. Evidências
 
