@@ -17,6 +17,8 @@
 # Inclua comentários em português explicando cada teste.
 # Não altere o arquivo regras.py.
 
+import pytest
+
 from regras import validar_mudanca_status
 
 
@@ -48,3 +50,15 @@ def test_mudanca_invalida_permanecendo_em_backlog():
 def test_mudanca_invalida_com_status_inexistente():
     # Verifica que um status fora das etapas do fluxo é rejeitado.
     assert validar_mudanca_status("Backlog", "Status inexistente") is False
+
+
+@pytest.mark.parametrize("entrada_invalida", [None, 123, ["Backlog"]])
+def test_status_atual_com_tipo_invalido(entrada_invalida):
+    # Verifica que None, números e listas não são aceitos como status atual.
+    assert validar_mudanca_status(entrada_invalida, "Discovery") is False
+
+
+@pytest.mark.parametrize("entrada_invalida", [None, 123, ["Discovery"]])
+def test_novo_status_com_tipo_invalido(entrada_invalida):
+    # Verifica que None, números e listas não são aceitos como novo status.
+    assert validar_mudanca_status("Backlog", entrada_invalida) is False
