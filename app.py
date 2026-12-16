@@ -18,15 +18,27 @@ ETAPAS = (
 )
 
 CORES_COLUNAS = (
-    "#E9F2FF",
-    "#E7F5FF",
-    "#E8F4F8",
-    "#EDF5E9",
-    "#FFF4E5",
-    "#FFF0F0",
-    "#F3EFFF",
-    "#F7F0E8",
-    "#EAF7F1",
+    "#EAF1FF",
+    "#E7F5FA",
+    "#F0EDFF",
+    "#E8F5EC",
+    "#FFF3E3",
+    "#FDECEF",
+    "#F2ECFF",
+    "#F9F0E5",
+    "#E7F5EF",
+)
+
+CORES_DESTAQUE_COLUNAS = (
+    "#4C7DDF",
+    "#2589A6",
+    "#7866C7",
+    "#3D9360",
+    "#D58A25",
+    "#CC5B69",
+    "#8B64C8",
+    "#B47B3C",
+    "#3B9270",
 )
 
 
@@ -45,21 +57,34 @@ def obter_indicadores(demandas):
 def exibir_painel(demandas):
     abertas, em_andamento, concluidas = obter_indicadores(demandas)
 
-    st.subheader("Painel inicial")
-    coluna_abertas, coluna_andamento, coluna_concluidas = st.columns(3)
+    st.subheader("Visão geral")
+    coluna_abertas, coluna_andamento, coluna_concluidas = st.columns(3, gap="medium")
 
-    coluna_abertas.metric("Demandas abertas", abertas)
-    coluna_andamento.metric("Em andamento", em_andamento)
-    coluna_concluidas.metric("Concluídas", concluidas)
+    with coluna_abertas:
+        with st.container(border=True, key="indicador_abertas"):
+            st.metric("Demandas abertas", abertas)
+
+    with coluna_andamento:
+        with st.container(border=True, key="indicador_andamento"):
+            st.metric("Em andamento", em_andamento)
+
+    with coluna_concluidas:
+        with st.container(border=True, key="indicador_concluidas"):
+            st.metric("Concluídas", concluidas)
 
 
 def cadastrar_demanda():
-    st.subheader("Cadastrar demanda")
+    st.subheader("Nova demanda")
+    st.caption("Registre uma solicitação para acompanhar sua evolução no quadro.")
 
-    with st.form("form_cadastro_demanda", clear_on_submit=True):
-        titulo = st.text_input("Título")
-        descricao = st.text_area("Descrição")
-        cadastrar = st.form_submit_button("Cadastrar demanda")
+    with st.container(border=True, key="painel_cadastro"):
+        with st.form("form_cadastro_demanda", clear_on_submit=True):
+            titulo = st.text_input("Título")
+            descricao = st.text_area("Descrição")
+            cadastrar = st.form_submit_button(
+                "Cadastrar demanda",
+                type="primary",
+            )
 
     if cadastrar:
         titulo = titulo.strip()
@@ -90,8 +115,9 @@ def avancar_demanda(demanda):
     novo_status = ETAPAS[indice_atual + 1]
 
     if st.button(
-        "Avançar",
+        f"Avançar para {novo_status}",
         key=f"avancar_demanda_{demanda['id']}",
+        type="primary",
     ):
         if validar_mudanca_status(demanda["status"], novo_status):
             demanda["status"] = novo_status
@@ -108,13 +134,168 @@ def criar_resumo_descricao(descricao, limite=90):
     return f"{descricao[:limite].rstrip()}..."
 
 
-def aplicar_estilos_kanban():
+def aplicar_estilos_interface():
     st.markdown(
         """
         <style>
+        .main .block-container {
+            max-width: 1560px;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
+
+        .main h2 {
+            margin-top: 1.5rem;
+            color: #172B4D;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .conecta-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+            padding: 1.75rem 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            background: linear-gradient(118deg, #102A43 0%, #174EA6 100%);
+            box-shadow: 0 12px 30px rgba(16, 42, 67, 0.16);
+            color: #FFFFFF;
+        }
+
+        .conecta-hero-main {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .conecta-brand-mark {
+            display: grid;
+            width: 3.25rem;
+            height: 3.25rem;
+            flex: 0 0 3.25rem;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.13);
+            color: #FFFFFF;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .conecta-eyebrow {
+            margin-bottom: 0.25rem;
+            color: #C6D9FF;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .conecta-hero h1 {
+            margin: 0;
+            color: #FFFFFF;
+            font-size: clamp(1.7rem, 3vw, 2.25rem);
+            font-weight: 750;
+            letter-spacing: -0.035em;
+            line-height: 1.15;
+        }
+
+        .conecta-hero p {
+            margin: 0.45rem 0 0;
+            color: #E1EAFA;
+            font-size: 0.96rem;
+            line-height: 1.5;
+        }
+
+        .conecta-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex: 0 0 auto;
+            padding: 0.55rem 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #F4F7FF;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .conecta-hero-dot {
+            width: 0.55rem;
+            height: 0.55rem;
+            border-radius: 50%;
+            background: #61D095;
+            box-shadow: 0 0 0 3px rgba(97, 208, 149, 0.16);
+        }
+
+        .st-key-indicador_abertas [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-indicador_andamento [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-indicador_concluidas [data-testid="stVerticalBlockBorderWrapper"] {
+            min-height: 112px;
+            padding: 0.35rem 0.35rem 0.15rem;
+            border: 1px solid #E1E6EF;
+            border-radius: 14px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(9, 30, 66, 0.045);
+        }
+
+        .st-key-indicador_abertas [data-testid="stVerticalBlockBorderWrapper"] {
+            border-left: 4px solid #4C7DDF;
+        }
+
+        .st-key-indicador_andamento [data-testid="stVerticalBlockBorderWrapper"] {
+            border-left: 4px solid #D58A25;
+        }
+
+        .st-key-indicador_concluidas [data-testid="stVerticalBlockBorderWrapper"] {
+            border-left: 4px solid #3B9270;
+        }
+
+        [data-testid="stMetricLabel"] {
+            color: #5E6C84;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        [data-testid="stMetricValue"] {
+            color: #172B4D;
+            font-size: 2rem;
+            font-weight: 750;
+        }
+
+        .st-key-painel_cadastro [data-testid="stVerticalBlockBorderWrapper"] {
+            padding: 0.85rem 1rem 0.5rem;
+            border: 1px solid #E1E6EF;
+            border-radius: 14px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(9, 30, 66, 0.04);
+        }
+
+        .st-key-painel_cadastro input,
+        .st-key-painel_cadastro textarea {
+            border-radius: 8px;
+        }
+
+        [data-testid="stFormSubmitButton"] button,
+        [data-testid="stBaseButton-primary"] {
+            min-height: 2.55rem;
+            border-radius: 8px;
+            font-weight: 650;
+            transition: background-color 120ms ease, box-shadow 120ms ease;
+        }
+
+        [data-testid="stFormSubmitButton"] button:hover,
+        [data-testid="stBaseButton-primary"]:hover {
+            box-shadow: 0 4px 10px rgba(23, 105, 224, 0.2);
+        }
+
         .st-key-kanban_board {
             overflow-x: auto;
-            padding: 0.25rem 0.25rem 1rem;
+            padding: 0.5rem 0.15rem 1rem;
         }
 
         .st-key-kanban_board [data-testid="stHorizontalBlock"] {
@@ -122,25 +303,35 @@ def aplicar_estilos_kanban():
             flex-wrap: nowrap;
             width: max-content;
             min-width: 100%;
-            gap: 0.75rem;
+            gap: 0.9rem;
         }
 
         .st-key-kanban_board [data-testid="stColumn"] {
-            flex: 0 0 260px !important;
-            width: 260px !important;
-            min-width: 260px !important;
-            padding: 0.75rem;
-            background: #F4F5F7;
-            border: 1px solid #DFE1E6;
-            border-radius: 12px;
+            flex: 0 0 280px !important;
+            width: 280px !important;
+            min-width: 280px !important;
+            padding: 0.85rem;
+            border: 1px solid #E1E4E8;
+            border-radius: 14px;
+            background: #F1F2F4;
         }
 
         .st-key-kanban_board [data-testid="stVerticalBlockBorderWrapper"] {
             width: 100%;
             background: #FFFFFF;
-            border: 1px solid #DFE1E6;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(9, 30, 66, 0.12);
+            border: 1px solid #E4E8EF;
+            border-radius: 11px;
+            box-shadow: 0 3px 8px rgba(9, 30, 66, 0.07);
+        }
+
+        .st-key-kanban_board [data-testid="stVerticalBlockBorderWrapper"] {
+            margin-bottom: 0.7rem;
+            transition: box-shadow 140ms ease, transform 140ms ease;
+        }
+
+        .st-key-kanban_board [data-testid="stVerticalBlockBorderWrapper"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(9, 30, 66, 0.11);
         }
 
         .st-key-kanban_board [data-testid="stButton"] {
@@ -149,16 +340,32 @@ def aplicar_estilos_kanban():
 
         .st-key-kanban_board [data-testid="stButton"] button {
             width: 100%;
+            min-height: 2.4rem;
+            border: 1px solid #B8CCF2;
             border-radius: 8px;
-            border-color: #4C9AFF;
-            color: #0747A6;
+            color: #174EA6;
             background: #FFFFFF;
+            font-size: 0.82rem;
+            font-weight: 650;
+            transition: background-color 120ms ease, border-color 120ms ease;
         }
 
         .st-key-kanban_board [data-testid="stButton"] button:hover {
-            border-color: #0747A6;
-            background: #DEEBFF;
-            color: #0747A6;
+            border-color: #4C7DDF;
+            background: #EAF1FF;
+            color: #123D82;
+        }
+
+        .st-key-kanban_board [data-testid="stButton"] [data-testid="stBaseButton-primary"] {
+            border-color: #1769E0;
+            background: #1769E0;
+            color: #FFFFFF;
+        }
+
+        .st-key-kanban_board [data-testid="stButton"] [data-testid="stBaseButton-primary"]:hover {
+            border-color: #1256B3;
+            background: #1256B3;
+            color: #FFFFFF;
         }
 
         .kanban-column-header {
@@ -166,59 +373,102 @@ def aplicar_estilos_kanban():
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            margin-bottom: 0.75rem;
-            padding: 0.65rem 0.75rem;
-            border-radius: 8px;
+            margin-bottom: 0.85rem;
+            padding: 0.7rem 0.75rem;
+            border-radius: 9px;
             color: #172B4D;
             font-weight: 700;
         }
 
         .kanban-column-count {
-            min-width: 1.75rem;
+            min-width: 1.9rem;
             padding: 0.15rem 0.45rem;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.82);
+            color: #344563;
             text-align: center;
             font-size: 0.78rem;
             font-weight: 700;
         }
 
-        .kanban-card-title {
-            margin-bottom: 0.45rem;
-            color: #172B4D;
-            font-size: 1rem;
+        .kanban-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .kanban-card-id {
+            color: #6B778C;
+            font-size: 0.73rem;
             font-weight: 700;
-            line-height: 1.35;
+            letter-spacing: 0.03em;
+        }
+
+        .kanban-card-title {
+            margin-bottom: 0.5rem;
+            color: #172B4D;
+            font-size: 0.96rem;
+            font-weight: 700;
+            line-height: 1.4;
             overflow-wrap: anywhere;
         }
 
         .kanban-card-description {
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.75rem;
             color: #44546F;
             font-size: 0.88rem;
-            line-height: 1.45;
+            line-height: 1.5;
             overflow-wrap: anywhere;
         }
 
         .kanban-card-status {
+            display: inline-block;
             margin-bottom: 0.65rem;
-            color: #5E6C84;
-            font-size: 0.78rem;
+            padding: 0.2rem 0.55rem;
+            border: 1px solid #DCE5F5;
+            border-radius: 999px;
+            background: #F3F6FB;
+            color: #44546F;
+            font-size: 0.74rem;
             font-weight: 600;
         }
 
         .st-key-kanban_board::-webkit-scrollbar {
-            height: 10px;
+            height: 11px;
         }
 
         .st-key-kanban_board::-webkit-scrollbar-thumb {
-            background: #C1C7D0;
+            background: #B8C2D1;
             border-radius: 999px;
         }
 
         .st-key-kanban_board::-webkit-scrollbar-track {
-            background: #EBECF0;
+            background: #E8EBF0;
             border-radius: 999px;
+        }
+
+        @media (max-width: 640px) {
+            .main .block-container {
+                padding-top: 1rem;
+            }
+
+            .conecta-hero {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 1.35rem;
+            }
+
+            .conecta-hero p {
+                font-size: 0.88rem;
+            }
+
+            .st-key-indicador_abertas [data-testid="stVerticalBlockBorderWrapper"],
+            .st-key-indicador_andamento [data-testid="stVerticalBlockBorderWrapper"],
+            .st-key-indicador_concluidas [data-testid="stVerticalBlockBorderWrapper"] {
+                min-height: 96px;
+            }
         }
         </style>
         """,
@@ -226,14 +476,34 @@ def aplicar_estilos_kanban():
     )
 
 
+def exibir_cabecalho():
+    st.markdown(
+        """
+        <header class="conecta-hero">
+            <div class="conecta-hero-main">
+                <div class="conecta-brand-mark">C</div>
+                <div>
+                    <div class="conecta-eyebrow">Gestão de demandas de TI</div>
+                    <h1>Conecta</h1>
+                    <p>Acompanhe demandas do Backlog ao Deploy em um fluxo claro e colaborativo.</p>
+                </div>
+            </div>
+            <div class="conecta-hero-badge">
+                <span class="conecta-hero-dot"></span>
+                Fluxo de trabalho ativo
+            </div>
+        </header>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def exibir_quadro_kanban():
-    st.subheader("Quadro Kanban")
+    st.subheader("Quadro de demandas")
     st.caption("Cada demanda avança somente para a próxima etapa.")
 
     if not st.session_state.demandas:
         st.info("Nenhuma demanda cadastrada nesta sessão.")
-
-    aplicar_estilos_kanban()
 
     with st.container(key="kanban_board"):
         colunas = st.columns(len(ETAPAS), gap="small")
@@ -249,7 +519,8 @@ def exibir_quadro_kanban():
                 st.markdown(
                     (
                         '<div class="kanban-column-header" '
-                        f'style="background: {CORES_COLUNAS[indice]}">'
+                        f'style="background: {CORES_COLUNAS[indice]}; '
+                        f'border-top: 3px solid {CORES_DESTAQUE_COLUNAS[indice]}">'
                         f"<span>{escape(etapa)}</span>"
                         '<span class="kanban-column-count">'
                         f"{len(demandas_etapa)}"
@@ -261,6 +532,16 @@ def exibir_quadro_kanban():
 
                 for demanda in demandas_etapa:
                     with st.container(border=True):
+                        st.markdown(
+                            (
+                                '<div class="kanban-card-meta">'
+                                '<span class="kanban-card-id">'
+                                f"#{escape(str(demanda['id']))}"
+                                "</span>"
+                                "</div>"
+                            ),
+                            unsafe_allow_html=True,
+                        )
                         st.markdown(
                             (
                                 '<div class="kanban-card-title">'
@@ -296,12 +577,9 @@ def main():
     )
 
     inicializar_estado()
+    aplicar_estilos_interface()
 
-    st.title("Conecta – Colaboração Inteligente")
-    st.write(
-        "Acompanhe demandas de TI desde o Backlog até o Deploy "
-        "em um fluxo organizado por etapas."
-    )
+    exibir_cabecalho()
 
     exibir_painel(st.session_state.demandas)
     st.divider()
