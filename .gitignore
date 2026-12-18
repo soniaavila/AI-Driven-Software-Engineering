@@ -2,3 +2,8 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+/conecta.db
+/conecta.db-journal
+/conecta.db-shm
+/conecta.db-wal
+/backup_antes_sincronizacao/

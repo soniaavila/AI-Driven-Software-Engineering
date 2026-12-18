@@ -1,5 +1,4 @@
-# Prompt solicitado na atividade acadêmica: criar a função validar_mudanca_status
-# para controlar o avanço sequencial das demandas de TI entre suas etapas.
+"""Regras de validação do fluxo de demandas do Conecta."""
 
 
 def validar_mudanca_status(status_atual, novo_status):
@@ -14,8 +13,7 @@ def validar_mudanca_status(status_atual, novo_status):
         False quando a mudança é inválida ou algum status não existe.
     """
 
-    # A tupla organiza as etapas na ordem do fluxo de desenvolvimento.
-    # Cada posição representa uma etapa, começando pelo índice zero.
+    # A posição de cada etapa define a ordem permitida do fluxo.
     etapas = (
         "Backlog",
         "Discovery",
@@ -28,17 +26,46 @@ def validar_mudanca_status(status_atual, novo_status):
         "Deploy",
     )
 
-    # O operador "in" verifica se os dois status existem na sequência.
-    # Se qualquer um deles não existir, a mudança é considerada inválida.
     if status_atual not in etapas or novo_status not in etapas:
         return False
 
-    # O método index encontra a posição do status atual na sequência.
     indice_atual = etapas.index(status_atual)
-
-    # O mesmo método encontra a posição do novo status na sequência.
     indice_novo = etapas.index(novo_status)
 
-    # A mudança só é permitida quando o novo índice é exatamente o próximo
-    # índice após o atual. Isso impede pular etapas e retornar ao passado.
+    # Apenas a etapa imediatamente seguinte é aceita, impedindo pular etapas
+    # ou retornar para uma etapa anterior.
     return indice_novo == indice_atual + 1
+
+
+def validar_devolucao_testes(status_atual, novo_status):
+    """Valida a exceção de devolução de Testes para Desenvolvimento.
+
+    Parâmetros:
+        status_atual: etapa em que a demanda está atualmente.
+        novo_status: etapa para a qual a demanda deseja retornar.
+
+    Retorna:
+        ``True`` somente quando a transição é exatamente
+        ``Testes`` → ``Desenvolvimento``; caso contrário, ``False``.
+
+    Essa regra não altera o fluxo normal, que continua avançando uma etapa
+    por vez.
+    """
+    return status_atual == "Testes" and novo_status == "Desenvolvimento"
+
+
+def validar_dados_bug(titulo, descricao):
+    """Valida os dados obrigatórios usados para registrar um bug.
+
+    Parâmetros:
+        titulo: título informado para o bug.
+        descricao: descrição detalhada do problema encontrado.
+
+    Retorna:
+        ``True`` quando ambos os valores são textos não vazios após remover
+        espaços das extremidades; caso contrário, ``False``.
+    """
+    if not isinstance(titulo, str) or not isinstance(descricao, str):
+        return False
+
+    return bool(titulo.strip()) and bool(descricao.strip())
