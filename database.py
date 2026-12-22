@@ -1,10 +1,35 @@
 from contextlib import contextmanager
+from datetime import date, datetime, timezone
 import sqlite3
 from pathlib import Path
 from typing import Iterator
 
+from regras import (
+    calcular_linha_ideal_burndown,
+    calcular_linha_real_burndown,
+    gerar_dias_uteis_sprint,
+)
+
 
 DB_PATH = Path(__file__).resolve().with_name("conecta.db")
+
+COLUNAS_DEMANDAS_COMPLETAS = (
+    ("origem_solicitacao", "TEXT"),
+    ("numero_chamado", "TEXT"),
+    ("solicitante", "TEXT"),
+    ("categoria", "TEXT"),
+    ("prioridade", "TEXT"),
+    ("equipe_responsavel", "TEXT"),
+    ("responsavel_demanda", "TEXT"),
+    ("necessidade_identificada", "TEXT"),
+    ("objetivo", "TEXT"),
+    ("solucao_proposta", "TEXT"),
+    ("observacoes_ux", "TEXT"),
+    ("estimativa_pontos", "INTEGER"),
+    ("impedimentos", "TEXT"),
+    ("atrasos", "TEXT"),
+    ("observacoes", "TEXT"),
+)
 
 
 class DatabaseError(RuntimeError):
@@ -13,6 +38,37 @@ class DatabaseError(RuntimeError):
 
 class MigrationConflictError(DatabaseError):
     """Um ID legado conflita com dados já persistidos."""
+
+
+class SprintOperationError(DatabaseError):
+    """Uma operação de Sprint não pode ser concluída."""
+
+
+def _normalizar_datetime(valor) -> datetime:
+    """Normaliza datas ISO para datetime naive em UTC."""
+    if isinstance(valor, datetime):
+        convertido = valor
+    elif isinstance(valor, date):
+        convertido = datetime.combine(valor, datetime.min.time())
+    elif isinstance(valor, str):
+        try:
+            convertido = datetime.fromisoformat(valor)
+        except ValueError:
+            convertido = datetime.combine(
+                date.fromisoformat(valor),
+                datetime.min.time(),
+            )
+    else:
+        raise TypeError("A data e hora deve ser date, datetime ou texto ISO.")
+
+    if convertido.tzinfo is not None:
+        convertido = convertido.astimezone(timezone.utc).replace(tzinfo=None)
+    return convertido
+
+
+def _formatar_timestamp(valor) -> str:
+    """Formata uma data para o padrão local usado pelo SQLite."""
+    return _normalizar_datetime(valor).isoformat(sep=" ", timespec="seconds")
 
 
 @contextmanager
@@ -30,6 +86,7 @@ def _connection(db_path: Path = DB_PATH) -> Iterator[sqlite3.Connection]:
     try:
         connection = sqlite3.connect(db_path, timeout=5)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
         with connection:
             yield connection
     except sqlite3.Error as exc:
@@ -94,6 +151,94 @@ def inicializar_banco(db_path: Path = DB_PATH) -> None:
             ON historico_demandas (demanda_id, id)
             """
         )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS sprints (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                data_inicio TEXT NOT NULL,
+                data_fim_prevista TEXT NOT NULL,
+                encerrada_em TEXT,
+                status TEXT NOT NULL
+                    CHECK (status IN ('ativa', 'encerrada')),
+                scope_inicial INTEGER NOT NULL
+                    CHECK (scope_inicial >= 0),
+                CHECK (
+                    (status = 'ativa' AND encerrada_em IS NULL)
+                    OR
+                    (status = 'encerrada' AND encerrada_em IS NOT NULL)
+                )
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS sprint_demandas (
+                sprint_id INTEGER NOT NULL,
+                demanda_id INTEGER NOT NULL,
+                incluido_em TEXT NOT NULL
+                    DEFAULT (datetime('now', 'localtime')),
+                tipo_inclusao TEXT NOT NULL
+                    CHECK (tipo_inclusao IN ('inicial', 'manual')),
+                status_inicio TEXT NOT NULL,
+                status_encerramento TEXT,
+                concluida_na_sprint INTEGER
+                    CHECK (
+                        concluida_na_sprint IS NULL
+                        OR concluida_na_sprint IN (0, 1)
+                    ),
+                PRIMARY KEY (sprint_id, demanda_id),
+                FOREIGN KEY (sprint_id)
+                    REFERENCES sprints (id)
+                    ON DELETE RESTRICT,
+                FOREIGN KEY (demanda_id)
+                    REFERENCES demandas (id)
+                    ON DELETE RESTRICT,
+                CHECK (
+                    (status_encerramento IS NULL
+                        AND concluida_na_sprint IS NULL)
+                    OR
+                    (status_encerramento IS NOT NULL
+                        AND concluida_na_sprint IS NOT NULL)
+                )
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS sprint_burndown_dias (
+                sprint_id INTEGER NOT NULL,
+                dia INTEGER NOT NULL
+                    CHECK (dia BETWEEN 0 AND 10),
+                data_referencia TEXT NOT NULL,
+                trabalho_restante INTEGER NOT NULL
+                    CHECK (trabalho_restante >= 0),
+                trabalho_ideal REAL NOT NULL
+                    CHECK (trabalho_ideal >= 0),
+                PRIMARY KEY (sprint_id, dia),
+                FOREIGN KEY (sprint_id)
+                    REFERENCES sprints (id)
+                    ON DELETE RESTRICT
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS indice_sprint_ativa
+            ON sprints (status)
+            WHERE status = 'ativa'
+            """
+        )
+        connection.execute("BEGIN IMMEDIATE")
+        colunas_demandas = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(demandas)")
+        }
+        for nome_coluna, tipo_coluna in COLUNAS_DEMANDAS_COMPLETAS:
+            if nome_coluna not in colunas_demandas:
+                connection.execute(
+                    "ALTER TABLE demandas "
+                    f"ADD COLUMN {nome_coluna} {tipo_coluna}"
+                )
         colunas_pendentes = {
             row["name"]
             for row in connection.execute(
@@ -128,6 +273,71 @@ def listar_demandas(db_path: Path = DB_PATH) -> list[dict]:
     return [dict(row) for row in rows]
 
 
+def listar_demandas_completas(db_path: Path = DB_PATH) -> list[dict]:
+    """Lista todas as demandas com os campos completos."""
+    with _connection(db_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT
+                id,
+                titulo,
+                descricao,
+                status,
+                origem_solicitacao,
+                numero_chamado,
+                solicitante,
+                categoria,
+                prioridade,
+                equipe_responsavel,
+                responsavel_demanda,
+                necessidade_identificada,
+                objetivo,
+                solucao_proposta,
+                observacoes_ux,
+                estimativa_pontos,
+                impedimentos,
+                atrasos,
+                observacoes
+            FROM demandas
+            ORDER BY id
+            """
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def listar_demandas_elegiveis_sprint(
+    db_path: Path = DB_PATH,
+) -> list[dict]:
+    """Lista demandas pendentes que ainda não participam da Sprint ativa."""
+    with _connection(db_path) as connection:
+        sprint = connection.execute(
+            """
+            SELECT id
+            FROM sprints
+            WHERE status = 'ativa'
+            """
+        ).fetchone()
+        if sprint is None:
+            return []
+
+        rows = connection.execute(
+            """
+            SELECT id, titulo, descricao, status
+            FROM demandas
+            WHERE status <> 'Deploy'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM sprint_demandas
+                  WHERE sprint_id = ?
+                    AND demanda_id = demandas.id
+              )
+            ORDER BY id
+            """,
+            (sprint["id"],),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def criar_demanda(
     titulo: str,
     descricao: str,
@@ -146,20 +356,134 @@ def criar_demanda(
         Dicionário da demanda criada, incluindo o identificador gerado pelo
         SQLite.
     """
+    demanda = criar_demanda_completa(
+        titulo,
+        descricao,
+        status,
+        db_path,
+    )
+    return {
+        "id": demanda["id"],
+        "titulo": demanda["titulo"],
+        "descricao": demanda["descricao"],
+        "status": demanda["status"],
+    }
+
+
+def _validar_estimativa_pontos(estimativa_pontos) -> None:
+    """Valida a estimativa usando somente os valores aceitos."""
+    if estimativa_pontos is None:
+        return
+    if (
+        type(estimativa_pontos) is not int
+        or estimativa_pontos not in (1, 2, 3, 5, 7)
+    ):
+        raise ValueError(
+            "A estimativa deve ser um inteiro igual a 1, 2, 3, 5 ou 7."
+        )
+
+
+def criar_demanda_completa(
+    titulo: str,
+    descricao: str,
+    status: str,
+    db_path: Path = DB_PATH,
+    *,
+    origem_solicitacao=None,
+    numero_chamado=None,
+    solicitante=None,
+    categoria=None,
+    prioridade=None,
+    equipe_responsavel=None,
+    responsavel_demanda=None,
+    necessidade_identificada=None,
+    objetivo=None,
+    solucao_proposta=None,
+    observacoes_ux=None,
+    estimativa_pontos=None,
+    impedimentos=None,
+    atrasos=None,
+    observacoes=None,
+    associar_sprint_ativa=False,
+) -> dict:
+    """Cria uma demanda com os campos completos e associação opcional."""
+    _validar_estimativa_pontos(estimativa_pontos)
+
     with _connection(db_path) as connection:
+        connection.execute("BEGIN IMMEDIATE")
         cursor = connection.execute(
             """
-            INSERT INTO demandas (titulo, descricao, status)
-            VALUES (?, ?, ?)
+            INSERT INTO demandas (
+                titulo,
+                descricao,
+                status,
+                origem_solicitacao,
+                numero_chamado,
+                solicitante,
+                categoria,
+                prioridade,
+                equipe_responsavel,
+                responsavel_demanda,
+                necessidade_identificada,
+                objetivo,
+                solucao_proposta,
+                observacoes_ux,
+                estimativa_pontos,
+                impedimentos,
+                atrasos,
+                observacoes
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (titulo, descricao, status),
+            (
+                titulo,
+                descricao,
+                status,
+                origem_solicitacao,
+                numero_chamado,
+                solicitante,
+                categoria,
+                prioridade,
+                equipe_responsavel,
+                responsavel_demanda,
+                necessidade_identificada,
+                objetivo,
+                solucao_proposta,
+                observacoes_ux,
+                estimativa_pontos,
+                impedimentos,
+                atrasos,
+                observacoes,
+            ),
         )
         demanda_id = cursor.lastrowid
+
+        if associar_sprint_ativa:
+            _incluir_demanda_na_sprint_em_transacao(
+                connection,
+                demanda_id,
+            )
+
     return {
         "id": demanda_id,
         "titulo": titulo,
         "descricao": descricao,
         "status": status,
+        "origem_solicitacao": origem_solicitacao,
+        "numero_chamado": numero_chamado,
+        "solicitante": solicitante,
+        "categoria": categoria,
+        "prioridade": prioridade,
+        "equipe_responsavel": equipe_responsavel,
+        "responsavel_demanda": responsavel_demanda,
+        "necessidade_identificada": necessidade_identificada,
+        "objetivo": objetivo,
+        "solucao_proposta": solucao_proposta,
+        "observacoes_ux": observacoes_ux,
+        "estimativa_pontos": estimativa_pontos,
+        "impedimentos": impedimentos,
+        "atrasos": atrasos,
+        "observacoes": observacoes,
     }
 
 
@@ -512,3 +836,411 @@ def migrar_demandas(demandas: list[dict], db_path: Path = DB_PATH) -> None:
             f"{ids_conflitantes}. Nenhum registro foi sobrescrito; "
             "a sessão foi preservada em demandas_migracao_pendente."
         )
+
+
+def iniciar_sprint(
+    data_inicio,
+    db_path: Path = DB_PATH,
+) -> dict:
+    """Inicia uma Sprint e inclui automaticamente as demandas pendentes."""
+    dias_uteis = gerar_dias_uteis_sprint(data_inicio)
+    inicio = dias_uteis[0]
+    fim_previsto = dias_uteis[-1]
+
+    with _connection(db_path) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        ativa = connection.execute(
+            """
+            SELECT id
+            FROM sprints
+            WHERE status = 'ativa'
+            """
+        ).fetchone()
+        if ativa is not None:
+            raise SprintOperationError("Já existe uma Sprint ativa.")
+
+        demandas_pendentes = connection.execute(
+            """
+            SELECT id, status
+            FROM demandas
+            WHERE status <> 'Deploy'
+            ORDER BY id
+            """
+        ).fetchall()
+        scope_inicial = len(demandas_pendentes)
+
+        cursor = connection.execute(
+            """
+            INSERT INTO sprints (
+                data_inicio,
+                data_fim_prevista,
+                encerrada_em,
+                status,
+                scope_inicial
+            )
+            VALUES (?, ?, NULL, 'ativa', ?)
+            """,
+            (inicio.isoformat(), fim_previsto.isoformat(), scope_inicial),
+        )
+        sprint_id = cursor.lastrowid
+
+        for demanda in demandas_pendentes:
+            connection.execute(
+                """
+                INSERT INTO sprint_demandas (
+                    sprint_id,
+                    demanda_id,
+                    tipo_inclusao,
+                    status_inicio
+                )
+                VALUES (?, ?, 'inicial', ?)
+                """,
+                (sprint_id, demanda["id"], demanda["status"]),
+            )
+
+    return {
+        "id": sprint_id,
+        "data_inicio": inicio.isoformat(),
+        "data_fim_prevista": fim_previsto.isoformat(),
+        "encerrada_em": None,
+        "status": "ativa",
+        "scope_inicial": scope_inicial,
+    }
+
+
+def _incluir_demanda_na_sprint_em_transacao(
+    connection: sqlite3.Connection,
+    demanda_id: int,
+) -> None:
+    """Inclui uma demanda na Sprint ativa dentro da transação atual."""
+    sprint = connection.execute(
+        """
+        SELECT id
+        FROM sprints
+        WHERE status = 'ativa'
+        """
+    ).fetchone()
+    if sprint is None:
+        raise SprintOperationError("Não há Sprint ativa.")
+
+    demanda = connection.execute(
+        """
+        SELECT id, status
+        FROM demandas
+        WHERE id = ?
+        """,
+        (demanda_id,),
+    ).fetchone()
+    if demanda is None:
+        raise SprintOperationError("Demanda não encontrada.")
+    if demanda["status"] == "Deploy":
+        raise SprintOperationError(
+            "Uma demanda concluída não pode ser incluída."
+        )
+
+    existente = connection.execute(
+        """
+        SELECT 1
+        FROM sprint_demandas
+        WHERE sprint_id = ? AND demanda_id = ?
+        """,
+        (sprint["id"], demanda_id),
+    ).fetchone()
+    if existente is not None:
+        raise SprintOperationError(
+            "A demanda já está incluída nesta Sprint."
+        )
+
+    connection.execute(
+        """
+        INSERT INTO sprint_demandas (
+            sprint_id,
+            demanda_id,
+            tipo_inclusao,
+            status_inicio
+        )
+        VALUES (?, ?, 'manual', ?)
+        """,
+        (sprint["id"], demanda_id, demanda["status"]),
+    )
+
+
+def incluir_demanda_na_sprint(
+    demanda_id: int,
+    db_path: Path = DB_PATH,
+) -> bool:
+    """Inclui manualmente uma demanda pendente na Sprint ativa."""
+    with _connection(db_path) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        _incluir_demanda_na_sprint_em_transacao(connection, demanda_id)
+    return True
+
+
+def finalizar_sprint(
+    encerrada_em=None,
+    db_path: Path = DB_PATH,
+) -> dict:
+    """Encerra a Sprint ativa e persiste seu resumo e Burndown."""
+    with _connection(db_path) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        sprint = connection.execute(
+            """
+            SELECT
+                id,
+                data_inicio,
+                data_fim_prevista,
+                scope_inicial
+            FROM sprints
+            WHERE status = 'ativa'
+            """
+        ).fetchone()
+        if sprint is None:
+            raise SprintOperationError("Não há Sprint ativa.")
+
+        if encerrada_em is None:
+            connection.execute(
+                """
+                UPDATE sprints
+                SET
+                    encerrada_em = datetime('now', 'localtime'),
+                    status = 'encerrada'
+                WHERE id = ? AND status = 'ativa'
+                """,
+                (sprint["id"],),
+            )
+        else:
+            connection.execute(
+                """
+                UPDATE sprints
+                SET
+                    encerrada_em = ?,
+                    status = 'encerrada'
+                WHERE id = ? AND status = 'ativa'
+                """,
+                (_formatar_timestamp(encerrada_em), sprint["id"]),
+            )
+
+        encerramento = connection.execute(
+            """
+            SELECT encerrada_em
+            FROM sprints
+            WHERE id = ?
+            """,
+            (sprint["id"],),
+        ).fetchone()
+        timestamp_encerramento = encerramento["encerrada_em"]
+
+        demandas = connection.execute(
+            """
+            SELECT
+                sd.demanda_id,
+                sd.status_inicio,
+                sd.incluido_em,
+                sd.tipo_inclusao,
+                d.status AS status_atual
+            FROM sprint_demandas AS sd
+            JOIN demandas AS d ON d.id = sd.demanda_id
+            WHERE sd.sprint_id = ?
+            ORDER BY sd.demanda_id
+            """,
+            (sprint["id"],),
+        ).fetchall()
+
+        concluidas = 0
+        pendentes = 0
+        for demanda in demandas:
+            concluida = demanda["status_atual"] == "Deploy"
+            if concluida:
+                concluidas += 1
+            else:
+                pendentes += 1
+            connection.execute(
+                """
+                UPDATE sprint_demandas
+                SET
+                    status_encerramento = ?,
+                    concluida_na_sprint = ?
+                WHERE sprint_id = ? AND demanda_id = ?
+                """,
+                (
+                    demanda["status_atual"],
+                    int(concluida),
+                    sprint["id"],
+                    demanda["demanda_id"],
+                ),
+            )
+
+        demanda_ids = [demanda["demanda_id"] for demanda in demandas]
+        eventos = []
+        if demanda_ids:
+            placeholders = ", ".join("?" for _ in demanda_ids)
+            eventos_rows = connection.execute(
+                f"""
+                SELECT
+                    demanda_id,
+                    status_destino,
+                    criado_em
+                FROM historico_demandas
+                WHERE demanda_id IN ({placeholders})
+                ORDER BY id
+                """,
+                demanda_ids,
+            ).fetchall()
+            limite_encerramento = _normalizar_datetime(
+                timestamp_encerramento
+            )
+            eventos = [
+                dict(evento)
+                for evento in eventos_rows
+                if _normalizar_datetime(evento["criado_em"])
+                <= limite_encerramento
+            ]
+
+        dados_demandas = [
+            {
+                "demanda_id": demanda["demanda_id"],
+                "status_inicio": demanda["status_inicio"],
+                "incluido_em": demanda["incluido_em"],
+                "tipo_inclusao": demanda["tipo_inclusao"],
+            }
+            for demanda in demandas
+        ]
+        pontos_reais = calcular_linha_real_burndown(
+            sprint["data_inicio"],
+            dados_demandas,
+            eventos,
+        )
+        pontos_ideais = calcular_linha_ideal_burndown(
+            sprint["scope_inicial"]
+        )
+        ideal_por_dia = {
+            ponto["dia"]: ponto["trabalho_ideal"]
+            for ponto in pontos_ideais
+        }
+        data_encerramento = _normalizar_datetime(
+            timestamp_encerramento
+        ).date()
+
+        for ponto in pontos_reais:
+            if (
+                ponto["dia"] != 0
+                and ponto["data_referencia"] > data_encerramento
+            ):
+                continue
+            connection.execute(
+                """
+                INSERT INTO sprint_burndown_dias (
+                    sprint_id,
+                    dia,
+                    data_referencia,
+                    trabalho_restante,
+                    trabalho_ideal
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    sprint["id"],
+                    ponto["dia"],
+                    ponto["data_referencia"].isoformat(),
+                    ponto["trabalho_restante"],
+                    ideal_por_dia[ponto["dia"]],
+                ),
+            )
+
+    return {
+        "id": sprint["id"],
+        "encerrada_em": timestamp_encerramento,
+        "concluidas": concluidas,
+        "pendentes": pendentes,
+    }
+
+
+def obter_sprint_ativa(db_path: Path = DB_PATH) -> dict | None:
+    """Recupera a Sprint ativa, quando existir."""
+    with _connection(db_path) as connection:
+        row = connection.execute(
+            """
+            SELECT
+                id,
+                data_inicio,
+                data_fim_prevista,
+                encerrada_em,
+                status,
+                scope_inicial
+            FROM sprints
+            WHERE status = 'ativa'
+            """
+        ).fetchone()
+    return dict(row) if row is not None else None
+
+
+def listar_demandas_sprint(
+    sprint_id: int,
+    db_path: Path = DB_PATH,
+) -> list[dict]:
+    """Lista as demandas associadas a uma Sprint."""
+    with _connection(db_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT
+                sd.sprint_id,
+                sd.demanda_id,
+                d.titulo,
+                d.descricao,
+                d.status,
+                sd.incluido_em,
+                sd.tipo_inclusao,
+                sd.status_inicio,
+                sd.status_encerramento,
+                sd.concluida_na_sprint
+            FROM sprint_demandas AS sd
+            JOIN demandas AS d ON d.id = sd.demanda_id
+            WHERE sd.sprint_id = ?
+            ORDER BY sd.demanda_id
+            """,
+            (sprint_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def listar_sprints_encerradas(db_path: Path = DB_PATH) -> list[dict]:
+    """Lista Sprints encerradas em ordem crescente de identificador."""
+    with _connection(db_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT
+                id,
+                data_inicio,
+                data_fim_prevista,
+                encerrada_em,
+                status,
+                scope_inicial
+            FROM sprints
+            WHERE status = 'encerrada'
+            ORDER BY id
+            """
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def obter_burndown_sprint(
+    sprint_id: int,
+    db_path: Path = DB_PATH,
+) -> list[dict]:
+    """Recupera os dados persistidos do Burndown de uma Sprint."""
+    with _connection(db_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT
+                sprint_id,
+                dia,
+                data_referencia,
+                trabalho_restante,
+                trabalho_ideal
+            FROM sprint_burndown_dias
+            WHERE sprint_id = ?
+            ORDER BY dia
+            """,
+            (sprint_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
