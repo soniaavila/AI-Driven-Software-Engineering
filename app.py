@@ -1,9 +1,12 @@
+from datetime import date
 from html import escape
 
 import streamlit as st
 
 import database
 from regras import (
+    calcular_linha_ideal_burndown,
+    calcular_linha_real_burndown,
     validar_dados_bug,
     validar_devolucao_testes,
     validar_mudanca_status,
@@ -64,14 +67,106 @@ def inicializar_estado():
                     st.session_state["_conflito_migracao_demandas"] = str(exc)
             st.session_state["_demandas_migradas_para_sqlite"] = True
 
-        st.session_state.demandas = database.listar_demandas()
+        st.session_state.demandas = database.listar_demandas_completas()
+        carregar_estado_sprint()
     except database.DatabaseError as exc:
         st.error(
-            "Não foi possível carregar ou migrar as demandas. "
+            "Não foi possível carregar os dados do Conecta. "
             "Os dados da sessão foram preservados para resolução posterior. "
             f"Detalhes: {exc}"
         )
         st.stop()
+
+
+def carregar_estado_sprint():
+    """Carrega a Sprint ativa e o histórico organizado de Sprints."""
+    sprint = database.obter_sprint_ativa()
+    st.session_state.sprint_ativa = sprint
+    st.session_state.sprints_encerradas = (
+        preparar_historico_sprints_encerradas()
+    )
+
+    if sprint is None:
+        st.session_state.demandas_sprint = []
+        st.session_state.demandas_elegiveis = []
+        st.session_state.dados_burndown = []
+        return
+
+    demandas_sprint = database.listar_demandas_sprint(sprint["id"])
+    st.session_state.demandas_sprint = demandas_sprint
+    st.session_state.demandas_elegiveis = (
+        database.listar_demandas_elegiveis_sprint()
+    )
+    st.session_state.dados_burndown = construir_dados_burndown_ativo(
+        sprint,
+        demandas_sprint,
+    )
+
+
+def preparar_historico_sprints_encerradas():
+    """Consulta uma vez o histórico e prepara seus resumos."""
+    sprints = database.listar_sprints_encerradas()
+    historico = []
+
+    for sprint in sprints:
+        demandas = database.listar_demandas_sprint(sprint["id"])
+        concluidas = sum(
+            demanda["concluida_na_sprint"] == 1
+            for demanda in demandas
+        )
+        pendentes = sum(
+            demanda["concluida_na_sprint"] == 0
+            for demanda in demandas
+        )
+        historico.append(
+            {
+                "ID": sprint["id"],
+                "Início": sprint["data_inicio"],
+                "Fim previsto": sprint["data_fim_prevista"],
+                "Encerrada em": sprint["encerrada_em"],
+                "Scope inicial": sprint["scope_inicial"],
+                "Concluídas": concluidas,
+                "Pendentes": pendentes,
+            }
+        )
+
+    return historico
+
+
+def construir_dados_burndown_ativo(sprint, demandas_sprint, hoje=None):
+    """Reconstrói o Burndown ativo até a data atual, sem inventar pontos."""
+    eventos = []
+    for demanda in demandas_sprint:
+        eventos.extend(database.listar_historico(demanda["demanda_id"]))
+
+    pontos_reais = calcular_linha_real_burndown(
+        sprint["data_inicio"],
+        demandas_sprint,
+        eventos,
+    )
+    pontos_ideais = calcular_linha_ideal_burndown(
+        sprint["scope_inicial"]
+    )
+
+    data_limite = hoje or date.today()
+    reais_por_dia = {
+        ponto["dia"]: ponto["trabalho_restante"]
+        for ponto in pontos_reais
+        if ponto["data_referencia"] <= data_limite
+    }
+    ideais_por_dia = {
+        ponto["dia"]: ponto["trabalho_ideal"]
+        for ponto in pontos_ideais
+    }
+
+    return [
+        {
+            "Dia": dia,
+            "Ideal": ideais_por_dia[dia],
+            "Real": reais_por_dia[dia],
+        }
+        for dia in sorted(reais_por_dia)
+    ]
 
 
 def exibir_recuperacao_demandas():
@@ -151,7 +246,9 @@ def exibir_recuperacao_demandas():
 
             st.session_state["_resultado_recuperacao_demandas"] = resultado
             try:
-                st.session_state.demandas = database.listar_demandas()
+                st.session_state.demandas = (
+                    database.listar_demandas_completas()
+                )
             except database.DatabaseError as exc:
                 st.error(
                     "As pendências foram processadas, mas não foi possível "
@@ -202,50 +299,362 @@ def exibir_painel(demandas):
             st.metric("Concluídas", concluidas)
 
 
-def cadastrar_demanda():
-    """Renderiza o formulário de cadastro e persiste uma nova demanda.
+def exibir_burndown_sprint():
+    """Exibe as linhas ideal e real da Sprint ativa."""
+    st.subheader("Burndown da Sprint")
+    dados = st.session_state.dados_burndown
 
-    O formulário exige título e descrição. Uma nova demanda começa sempre na
-    primeira etapa do fluxo, definida por ``ETAPAS[0]``.
-    """
-    st.subheader("Nova demanda")
-    st.caption("Registre uma solicitação para acompanhar sua evolução no quadro.")
+    if not dados:
+        st.info(
+            "O Burndown será exibido quando houver pontos reais "
+            "até a data atual."
+        )
+        return
+
+    st.line_chart(
+        dados,
+        x="Dia",
+        y=["Ideal", "Real"],
+        use_container_width=True,
+    )
+    st.caption("Ideal: escopo planejado. Real: trabalho restante.")
+
+
+def exibir_inclusao_manual_sprint():
+    """Permite incluir uma demanda elegível na Sprint ativa."""
+    st.subheader("Incluir demanda na Sprint")
+    elegiveis = st.session_state.demandas_elegiveis
+
+    if not elegiveis:
+        st.caption("Não há demandas elegíveis para inclusão.")
+        return
+
+    demanda = st.selectbox(
+        "Demanda",
+        options=elegiveis,
+        format_func=lambda item: (
+            f"#{item['id']} — {item['titulo']}"
+        ),
+        key="demanda_inclusao_sprint",
+    )
+
+    if st.button(
+        "Incluir demanda na Sprint",
+        key="incluir_demanda_sprint",
+        type="primary",
+    ):
+        try:
+            database.incluir_demanda_na_sprint(demanda["id"])
+            carregar_estado_sprint()
+        except database.DatabaseError as exc:
+            st.error(f"Não foi possível incluir a demanda: {exc}")
+            return
+
+        st.success("Demanda incluída na Sprint.")
+        st.rerun()
+
+
+def preparar_confirmacao_finalizacao():
+    """Remove a confirmação anterior antes de instanciar o checkbox."""
+    if st.session_state.pop("_reset_confirmacao_finalizacao", False):
+        st.session_state.pop("_confirmar_finalizacao_sprint", None)
+
+
+def exibir_resumo_finalizacao_sprint():
+    """Exibe uma única vez o resumo da finalização realizada."""
+    resultado = st.session_state.pop(
+        "_resultado_finalizacao_sprint",
+        None,
+    )
+    if resultado is None:
+        return
+
+    st.success("Sprint finalizada com sucesso.")
+    coluna_concluidas, coluna_pendentes = st.columns(2, gap="medium")
+
+    with coluna_concluidas:
+        st.metric("Demandas concluídas", resultado["concluidas"])
+
+    with coluna_pendentes:
+        st.metric("Demandas pendentes", resultado["pendentes"])
+
+    st.caption(f"Encerrada em: {resultado['encerrada_em']}")
+
+
+def exibir_historico_sprints_encerradas():
+    """Exibe os resumos previamente carregados das Sprints encerradas."""
+    st.subheader("Histórico de Sprints encerradas")
+    historico = st.session_state.get("sprints_encerradas", [])
+
+    if not historico:
+        st.caption("Nenhuma Sprint encerrada.")
+        return
+
+    st.table(historico)
+
+
+def exibir_sprint():
+    """Exibe a Sprint ativa ou permite iniciar uma nova Sprint."""
+    preparar_confirmacao_finalizacao()
+    exibir_resumo_finalizacao_sprint()
+    sprint = st.session_state.sprint_ativa
+
+    if sprint is None:
+        st.subheader("Sprint")
+        st.info("Nenhuma Sprint ativa.")
+        data_inicio = st.date_input(
+            "Data de início da Sprint",
+            value=date.today(),
+            key="data_inicio_sprint",
+        )
+
+        if st.button(
+            "Iniciar Sprint",
+            key="iniciar_sprint",
+            type="primary",
+        ):
+            try:
+                database.iniciar_sprint(data_inicio)
+                carregar_estado_sprint()
+            except database.DatabaseError as exc:
+                st.error(f"Não foi possível iniciar a Sprint: {exc}")
+                return
+
+            st.success("Sprint iniciada com sucesso.")
+            st.rerun()
+
+        exibir_historico_sprints_encerradas()
+        return
+
+    st.subheader("Sprint ativa")
+    coluna_inicio, coluna_fim, coluna_scope = st.columns(3, gap="medium")
+
+    with coluna_inicio:
+        st.metric("Início", sprint["data_inicio"])
+    with coluna_fim:
+        st.metric("Fim previsto", sprint["data_fim_prevista"])
+    with coluna_scope:
+        st.metric("Scope inicial", sprint["scope_inicial"])
+
+    st.caption(
+        f"{len(st.session_state.demandas_sprint)} demanda(s) "
+        "participando da Sprint."
+    )
+    exibir_burndown_sprint()
+    exibir_inclusao_manual_sprint()
+
+    confirmado = (
+        st.checkbox(
+            "Confirmo que desejo finalizar esta Sprint.",
+            key="_confirmar_finalizacao_sprint",
+        )
+        if hasattr(st, "checkbox")
+        else False
+    )
+    if confirmado and st.button(
+        "Finalizar Sprint",
+        key="finalizar_sprint",
+        type="primary",
+    ):
+        try:
+            resultado = database.finalizar_sprint()
+        except database.DatabaseError as exc:
+            st.error(f"Não foi possível finalizar a Sprint: {exc}")
+            return
+
+        st.session_state["_resultado_finalizacao_sprint"] = resultado
+        st.session_state["_reset_confirmacao_finalizacao"] = True
+        st.rerun()
+
+    exibir_historico_sprints_encerradas()
+
+
+def cadastrar_demanda():
+    """Renderiza o cadastro completo e persiste uma nova demanda."""
+    chaves_limpeza = (
+        "titulo_demanda",
+        "descricao_demanda",
+        "origem_solicitacao_demanda",
+        "numero_chamado_demanda",
+        "solicitante_demanda",
+        "categoria_demanda",
+        "prioridade_demanda",
+        "equipe_responsavel_demanda",
+        "responsavel_demanda",
+        "necessidade_identificada_demanda",
+        "objetivo_demanda",
+        "solucao_proposta_demanda",
+        "observacoes_ux_demanda",
+        "estimativa_pontos_demanda",
+        "associar_sprint_ativa",
+        "impedimentos_demanda",
+        "atrasos_demanda",
+        "observacoes_demanda",
+    )
 
     if st.session_state.pop("_limpar_formulario_demanda", False):
-        st.session_state["titulo_demanda"] = ""
-        st.session_state["descricao_demanda"] = ""
+        for chave in chaves_limpeza:
+            st.session_state[chave] = (
+                None
+                if chave == "estimativa_pontos_demanda"
+                else False
+                if chave == "associar_sprint_ativa"
+                else ""
+            )
 
-    with st.container(border=True, key="painel_cadastro"):
+    with st.expander("➕ Nova demanda", expanded=False):
+        st.caption(
+            "Registre uma solicitação para acompanhar sua evolução no quadro."
+        )
+
         with st.form("form_cadastro_demanda", clear_on_submit=False):
+            st.markdown("**Identificação**")
             titulo = st.text_input("Título", key="titulo_demanda")
-            descricao = st.text_area("Descrição", key="descricao_demanda")
+            descricao = st.text_area(
+                "Descrição",
+                key="descricao_demanda",
+            )
+            origem_solicitacao = st.text_input(
+                "Origem da solicitação",
+                key="origem_solicitacao_demanda",
+            )
+            numero_chamado = st.text_input(
+                "Número do chamado",
+                key="numero_chamado_demanda",
+            )
+            solicitante = st.text_input(
+                "Solicitante",
+                key="solicitante_demanda",
+            )
+
+            st.markdown("**Classificação**")
+            categoria = st.text_input(
+                "Categoria",
+                key="categoria_demanda",
+            )
+            prioridade = st.text_input(
+                "Prioridade",
+                key="prioridade_demanda",
+            )
+            equipe_responsavel = st.text_input(
+                "Equipe responsável",
+                key="equipe_responsavel_demanda",
+            )
+            responsavel_demanda = st.text_input(
+                "Responsável",
+                key="responsavel_demanda",
+            )
+
+            st.markdown("**Discovery**")
+            necessidade_identificada = st.text_area(
+                "Necessidade identificada",
+                key="necessidade_identificada_demanda",
+            )
+            objetivo = st.text_area(
+                "Objetivo",
+                key="objetivo_demanda",
+            )
+            solucao_proposta = st.text_area(
+                "Solução proposta",
+                key="solucao_proposta_demanda",
+            )
+            observacoes_ux = st.text_area(
+                "Observações UX",
+                key="observacoes_ux_demanda",
+            )
+
+            st.markdown("**Planejamento**")
+            estimativa_pontos = st.selectbox(
+                "Estimativa",
+                options=(None, 1, 2, 3, 5, 7),
+                format_func=lambda valor: (
+                    "Não informado"
+                    if valor is None
+                    else str(valor)
+                ),
+                key="estimativa_pontos_demanda",
+            )
+            sprint_ativa = st.session_state.get("sprint_ativa")
+            associar_sprint_ativa = st.checkbox(
+                "Associar à Sprint ativa",
+                key="associar_sprint_ativa",
+                disabled=sprint_ativa is None,
+                help=(
+                    "Não há Sprint ativa."
+                    if sprint_ativa is None
+                    else None
+                ),
+            )
+            associar_sprint_ativa = (
+                sprint_ativa is not None and associar_sprint_ativa
+            )
+
+            st.markdown("**Acompanhamento**")
+            impedimentos = st.text_area(
+                "Impedimentos",
+                key="impedimentos_demanda",
+            )
+            atrasos = st.text_area(
+                "Atrasos",
+                key="atrasos_demanda",
+            )
+            observacoes = st.text_area(
+                "Observações",
+                key="observacoes_demanda",
+            )
             cadastrar = st.form_submit_button(
                 "Cadastrar demanda",
                 type="primary",
             )
 
-    if cadastrar:
-        titulo = titulo.strip()
-        descricao = descricao.strip()
+    if not cadastrar:
+        return
 
-        if not titulo or not descricao:
-            st.warning("Informe o título e a descrição da demanda.")
-            return
+    titulo = titulo.strip()
+    descricao = descricao.strip()
 
-        try:
-            nova_demanda = database.criar_demanda(
-                titulo,
-                descricao,
-                ETAPAS[0],
-            )
-        except database.DatabaseError as exc:
-            st.error(f"Não foi possível salvar a demanda no banco: {exc}")
-            return
+    if not titulo or not descricao:
+        st.warning("Informe o título e a descrição da demanda.")
+        return
 
-        st.session_state.demandas.append(nova_demanda)
-        st.session_state["_limpar_formulario_demanda"] = True
-        st.success("Demanda cadastrada com sucesso.")
-        st.rerun()
+    def campo_opcional(valor):
+        if valor is None:
+            return None
+        valor = valor.strip()
+        return valor or None
+
+    try:
+        nova_demanda = database.criar_demanda_completa(
+            titulo,
+            descricao,
+            ETAPAS[0],
+            origem_solicitacao=campo_opcional(origem_solicitacao),
+            numero_chamado=campo_opcional(numero_chamado),
+            solicitante=campo_opcional(solicitante),
+            categoria=campo_opcional(categoria),
+            prioridade=campo_opcional(prioridade),
+            equipe_responsavel=campo_opcional(equipe_responsavel),
+            responsavel_demanda=campo_opcional(responsavel_demanda),
+            necessidade_identificada=campo_opcional(
+                necessidade_identificada
+            ),
+            objetivo=campo_opcional(objetivo),
+            solucao_proposta=campo_opcional(solucao_proposta),
+            observacoes_ux=campo_opcional(observacoes_ux),
+            estimativa_pontos=estimativa_pontos,
+            impedimentos=campo_opcional(impedimentos),
+            atrasos=campo_opcional(atrasos),
+            observacoes=campo_opcional(observacoes),
+            associar_sprint_ativa=associar_sprint_ativa,
+        )
+    except (database.DatabaseError, ValueError) as exc:
+        st.error(f"Não foi possível salvar a demanda no banco: {exc}")
+        return
+
+    st.session_state.demandas.append(nova_demanda)
+    st.session_state["_limpar_formulario_demanda"] = True
+    st.success("Demanda cadastrada com sucesso.")
+    st.rerun()
 
 
 def avancar_demanda(demanda):
@@ -488,6 +897,100 @@ def exibir_historico_demanda(demanda):
         exibir_historico_visual(historico)
 
 
+def exibir_detalhes_demanda(demanda):
+    """Exibe os dados completos da demanda em um painel organizado."""
+    secoes = (
+        (
+            "Identificação",
+            (
+                ("ID", "id"),
+                ("Título", "titulo"),
+                ("Descrição", "descricao"),
+                ("Status", "status"),
+            ),
+        ),
+        (
+            "Classificação",
+            (
+                ("Origem da solicitação", "origem_solicitacao"),
+                ("Número do chamado", "numero_chamado"),
+                ("Solicitante", "solicitante"),
+                ("Categoria", "categoria"),
+                ("Prioridade", "prioridade"),
+                ("Equipe responsável", "equipe_responsavel"),
+                ("Responsável", "responsavel_demanda"),
+            ),
+        ),
+        (
+            "Discovery",
+            (
+                ("Necessidade identificada", "necessidade_identificada"),
+                ("Objetivo", "objetivo"),
+                ("Solução proposta", "solucao_proposta"),
+                ("Observações UX", "observacoes_ux"),
+            ),
+        ),
+        (
+            "Planejamento",
+            (("Estimativa", "estimativa_pontos"),),
+        ),
+        (
+            "Acompanhamento",
+            (
+                ("Impedimentos", "impedimentos"),
+                ("Atrasos", "atrasos"),
+                ("Observações", "observacoes"),
+            ),
+        ),
+    )
+
+    with st.container(key="painel_detalhes_demanda"):
+        st.markdown("### Detalhes da demanda")
+
+        if st.button(
+            "Fechar",
+            key="fechar_detalhes_demanda",
+        ):
+            st.session_state.pop("_demanda_detalhes_selecionada", None)
+            st.rerun()
+
+        for titulo_secao, campos in secoes:
+            st.markdown(f"**{titulo_secao}**")
+            st.table(
+                [
+                    {
+                        "Campo": rotulo,
+                        "Valor": (
+                            "Não informado"
+                            if demanda.get(chave) is None
+                            or str(demanda.get(chave)).strip() == ""
+                            else str(demanda.get(chave))
+                        ),
+                    }
+                    for rotulo, chave in campos
+                ]
+            )
+
+
+def criar_resumo_card(demanda):
+    """Cria o resumo exibido no cartão sem omitir os dados completos."""
+    campos = (
+        ("Categoria", "categoria"),
+        ("Prioridade", "prioridade"),
+        ("Equipe", "equipe_responsavel"),
+        ("Responsável", "responsavel_demanda"),
+        ("Estimativa", "estimativa_pontos"),
+    )
+    partes = []
+
+    for rotulo, chave in campos:
+        valor = demanda.get(chave)
+        if valor is not None and str(valor).strip():
+            partes.append(f"{rotulo}: {valor}")
+
+    return " • ".join(partes)
+
+
 def criar_resumo_descricao(descricao, limite=90):
     """Cria um resumo curto para apresentação no cartão Kanban.
 
@@ -670,6 +1173,30 @@ def aplicar_estilos_interface():
             padding: 0.5rem 0.15rem 1rem;
         }
 
+        .st-key-painel_detalhes_demanda {
+            width: min(1100px, 92%) !important;
+            margin: 1.5rem auto 2rem;
+        }
+
+        .st-key-painel_detalhes_demanda
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            padding: 1.25rem 1.5rem;
+            border: 1px solid #DCE5F5;
+            border-radius: 14px;
+            background: #FFFFFF;
+            box-shadow: 0 5px 16px rgba(9, 30, 66, 0.08);
+        }
+
+        .st-key-painel_detalhes_demanda [data-testid="stButton"] {
+            width: auto;
+            margin-bottom: 0.75rem;
+        }
+
+        .st-key-painel_detalhes_demanda [data-testid="stButton"] button {
+            min-height: 2.35rem;
+            border-radius: 8px;
+        }
+
         .st-key-kanban_board [data-testid="stHorizontalBlock"] {
             display: flex;
             flex-wrap: nowrap;
@@ -805,6 +1332,14 @@ def aplicar_estilos_interface():
             color: #44546F;
             font-size: 0.74rem;
             font-weight: 600;
+        }
+
+        .kanban-card-summary {
+            margin-bottom: 0.65rem;
+            color: #44546F;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
         }
 
         .historico-evento {
@@ -1054,9 +1589,47 @@ def exibir_quadro_kanban():
                             ),
                             unsafe_allow_html=True,
                         )
+                        resumo = criar_resumo_card(demanda)
+                        if resumo:
+                            st.markdown(
+                                (
+                                    '<div class="kanban-card-summary">'
+                                    f"{escape(resumo)}"
+                                    "</div>"
+                                ),
+                                unsafe_allow_html=True,
+                            )
                         avancar_demanda(demanda)
                         reportar_bug(demanda)
                         exibir_historico_demanda(demanda)
+                        if st.button(
+                            "Detalhes da demanda",
+                            key=f"detalhes_demanda_{demanda['id']}",
+                        ):
+                            st.session_state[
+                                "_demanda_detalhes_selecionada"
+                            ] = demanda["id"]
+                            st.rerun()
+
+    id_selecionado = st.session_state.get(
+        "_demanda_detalhes_selecionada"
+    )
+    if id_selecionado is None:
+        return
+
+    demanda_selecionada = next(
+        (
+            demanda
+            for demanda in st.session_state.demandas
+            if demanda["id"] == id_selecionado
+        ),
+        None,
+    )
+    if demanda_selecionada is None:
+        st.session_state.pop("_demanda_detalhes_selecionada", None)
+        return
+
+    exibir_detalhes_demanda(demanda_selecionada)
 
 
 def main():
@@ -1073,6 +1646,8 @@ def main():
     exibir_cabecalho()
     exibir_recuperacao_demandas()
 
+    exibir_sprint()
+    st.divider()
     exibir_painel(st.session_state.demandas)
     st.divider()
     cadastrar_demanda()
