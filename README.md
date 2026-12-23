@@ -159,6 +159,8 @@ A aplicação também apresenta histórico das movimentações das demandas e hi
 
 O projeto utiliza Python, Streamlit, SQLite, Pytest e GitHub Actions. A documentação do projeto registra o uso do GitHub Copilot para análise do código e criação ou ampliação de testes automatizados, além do uso do ChatGPT para planejamento, requisitos e elaboração de prompts.
 
+O GitHub Copilot foi utilizado para analisar a função `validar_mudanca_status()` e propor testes automatizados adicionais em um arquivo separado. A implementação original foi preservada após revisão humana, e os 32 testes originais não foram modificados.
+
 As evidências de utilização do GitHub Copilot estão disponíveis no documento [Evidências de utilização do GitHub Copilot](documentacao/evidencias/Evidencias_Copilot.docx).
 
 As sugestões geradas pela IA foram analisadas e validadas por testes automatizados. A responsabilidade pela revisão e pela confirmação das alterações permanece humana.
@@ -169,7 +171,7 @@ Os testes automatizados cobrem regras de negócio, banco de dados, cadastro comp
 
 O workflow do GitHub Actions é executado em `push` e `pull_request`. Ele utiliza Ubuntu, configura Python 3.13, instala as dependências e executa `python -m pytest -v`.
 
-A última execução validada da suíte apresentou 154 testes aprovados. Esta alteração não executou os testes.
+A última execução validada da suíte, realizada em 23/12/2026, apresentou 248 testes aprovados.
 
 ### 5.3 Escopo do protótipo
 

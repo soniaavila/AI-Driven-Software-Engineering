@@ -176,6 +176,28 @@ Registrar as interações realizadas com ferramentas de Inteligência Artificial
 
 **Validação:** o workflow instala as dependências e executa `python -m pytest -v` em `push` e `pull_request`.
 
+## Interação 11 – Análise da função principal e ampliação dos testes com GitHub Copilot
+
+**Ferramenta utilizada:** GitHub Copilot.
+
+**Etapa do desenvolvimento:** Análise de código e testes automatizados.
+
+**Objetivo:** analisar a função `validar_mudanca_status()` e ampliar a cobertura de testes sem modificar a implementação original nem os 32 testes originais.
+
+**Prompts utilizados ou síntese dos pedidos:**
+
+- Solicitar a análise da implementação atual, uma proposta equivalente e os riscos de compatibilidade, sem alterar o código.
+- Solicitar a proposta de testes automatizados adicionais com pytest, em arquivo separado.
+- Após revisão e aprovação humana, solicitar a criação exclusiva de `Tests/test_regras_adicionais.py`.
+
+**Resultado:** o Copilot analisou a função existente e propôs testes parametrizados para transições válidas, saltos, retornos, permanência na mesma etapa, valores inválidos e devolução de Testes para Desenvolvimento no fluxo normal. A implementação original foi preservada porque já atendia às regras de negócio.
+
+**Arquivos envolvidos:** `Tests/test_regras_adicionais.py`.
+
+**Validação:** 94 testes adicionais aprovados isoladamente e 248 testes aprovados na suíte completa (`python -m pytest -q`). Os 32 testes originais foram preservados.
+
+**Decisão humana:** as propostas do Copilot foram revisadas antes da implementação. A alteração foi limitada à criação do novo arquivo de testes.
+
 ## 4. Evidências
 
 As evidências já existentes estão reunidas no arquivo [`documentacao/evidencias/Evidencias_Copilot.docx`](documentacao/evidencias/Evidencias_Copilot.docx), que contém registros do uso do GitHub Copilot e da validação do projeto.
