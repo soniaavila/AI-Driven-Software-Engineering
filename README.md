@@ -127,50 +127,57 @@ Os depoimentos reforçam que a tecnologia pode apoiar o trabalho dos profissiona
 
 ## 5. O projeto Conecta – Colaboração Inteligente
 
-O Conecta propõe um protótipo para representar o acompanhamento de demandas de TI, considerando as etapas e responsabilidades envolvidas no processo de desenvolvimento de software.
+O Conecta – Colaboração Inteligente é um protótipo acadêmico desenvolvido em Python para acompanhar demandas de TI. A aplicação utiliza Streamlit para a interface e SQLite para persistência dos dados.
 
-O fluxo de trabalho utilizado como referência considera as seguintes etapas:
+O quadro Kanban possui nove etapas oficiais:
 
-1. **Entrada da demanda:** as solicitações podem chegar pelo Freshdesk, por solicitações da diretoria de TI ou por levantamentos realizados com os usuários.
-2. **Classificação:** as demandas são encaminhadas para a categoria N3 – Desenvolvimento.
-3. **Análise do Product Owner (PO):** avaliação inicial da solicitação e inclusão no backlog.
-4. **Discovery:** análise realizada pelo PO em conjunto com UX para compreender a necessidade e estruturar a solução.
-5. **Roadmap e priorização:** organização das demandas conforme sua prioridade.
-6. **Planejamento da Sprint:** seleção das demandas que serão trabalhadas em ciclos de duas semanas.
-7. **Estimativa:** utilização de Planning Poker para estimar o esforço das atividades em pontos.
-8. **Organização das tarefas:** registro das atividades na Sprint, com autonomia dos desenvolvedores para se organizarem na execução.
-9. **Desenvolvimento:** implementação das funcionalidades.
-10. **Code Review:** revisão do código desenvolvido.
-11. **Testes:** validação das funcionalidades pela equipe responsável.
-12. **Homologação:** avaliação da solução antes da publicação.
-13. **Pronto para publicar:** etapa em que a demanda está preparada para implantação.
-14. **Deploy:** processo de publicação executado pela equipe de infraestrutura, com acompanhamento e controle do líder técnico.
+1. Backlog
+2. Discovery
+3. Planejamento
+4. Desenvolvimento
+5. Code Review
+6. Testes
+7. Homologação
+8. Pronto para publicar
+9. Deploy
 
-O acompanhamento dessas etapas permite visualizar a evolução das demandas e identificar possíveis pendências, impedimentos e atrasos.
+Uma demanda avança somente para a etapa imediatamente seguinte. A única exceção é a devolução de uma demanda em Testes para Desenvolvimento quando um bug é registrado. Avanços e devoluções são armazenados no histórico da demanda.
+
+O cadastro permite registrar título, descrição, origem, número do chamado, solicitante, classificação, responsáveis, necessidade, objetivo, solução proposta, observações UX, estimativa, impedimentos, atrasos e observações. Título e descrição são obrigatórios.
+
+A estimativa é cadastrada por meio de valores 1, 2, 3, 5 ou 7. O protótipo não implementa uma sessão colaborativa de Planning Poker.
+
+A Sprint ativa pode ser iniciada a partir de uma data. O sistema ajusta finais de semana para a próxima segunda-feira e considera dez dias úteis. As demandas pendentes entram automaticamente na Sprint, enquanto demandas elegíveis podem ser incluídas manualmente. O scope inicial corresponde à quantidade de demandas pendentes no início. A finalização exige confirmação e registra concluídas, pendentes e dados de encerramento.
+
+O Burndown apresenta uma linha ideal e uma linha real reconstruída a partir do histórico de status. O cálculo considera a quantidade de demandas, e não os pontos estimados. Demandas em Deploy deixam de contar como trabalho restante, enquanto uma devolução de Testes para Desenvolvimento faz a demanda voltar a ser contabilizada.
+
+A aplicação também apresenta histórico das movimentações das demandas e histórico das Sprints encerradas.
 
 ### 5.1 Aplicação dos conceitos de IA no Conecta
 
-O projeto pretende aplicar os conceitos estudados na disciplina por meio de ferramentas e práticas de desenvolvimento assistido por Inteligência Artificial.
+O projeto utiliza Python, Streamlit, SQLite, Pytest e GitHub Actions. A documentação do projeto registra o uso do GitHub Copilot para análise do código e criação ou ampliação de testes automatizados, além do uso do ChatGPT para planejamento, requisitos e elaboração de prompts.
 
-Entre as tecnologias previstas estão:
+As evidências de utilização do GitHub Copilot estão disponíveis no documento [Evidências de utilização do GitHub Copilot](documentacao/evidencias/Evidencias_Copilot.docx).
 
-- **Python:** linguagem utilizada no desenvolvimento do protótipo.
-- **GitHub Copilot:** apoio à geração e compreensão de código.
-- **Pytest:** execução de testes automatizados.
-- **GitHub Actions:** automação da execução dos testes no repositório.
-- **Git e GitHub:** versionamento e armazenamento do código-fonte.
+As sugestões geradas pela IA foram analisadas e validadas por testes automatizados. A responsabilidade pela revisão e pela confirmação das alterações permanece humana.
 
-A proposta é utilizar a IA como apoio ao desenvolvimento, mantendo a revisão humana e a validação das funcionalidades.
+### 5.2 Testes e integração contínua
 
-### 5.2 Escopo do protótipo
+Os testes automatizados cobrem regras de negócio, banco de dados, cadastro completo, interface, Sprints, Burndown, bugs e histórico.
 
-Na versão inicial, o Conecta será desenvolvido como um protótipo acadêmico para demonstrar o acompanhamento das demandas e suas etapas.
+O workflow do GitHub Actions é executado em `push` e `pull_request`. Ele utiliza Ubuntu, configura Python 3.13, instala as dependências e executa `python -m pytest -v`.
 
-O projeto não prevê, inicialmente, integração real com Freshdesk ou Jira, nem execução de deploy em ambientes corporativos.
+A última execução validada da suíte apresentou 154 testes aprovados. Esta alteração não executou os testes.
 
-O objetivo é representar o fluxo de trabalho de forma organizada e demonstrar a aplicação dos conceitos de Engenharia de Software com apoio de IA.
+### 5.3 Escopo do protótipo
 
-Os requisitos funcionais e não funcionais, assim como os detalhes do escopo, estão descritos no arquivo [`DOCUMENTO_REQUISITOS.md`](DOCUMENTO_REQUISITOS.md).
+O Conecta é um protótipo acadêmico. Não há integração real com Freshdesk ou Jira, nem deploy em ambientes corporativos.
+
+A etapa Deploy representa apenas o status final do Kanban. O projeto não executa publicação externa nem integração com ferramentas de infraestrutura corporativa.
+
+As 14 atividades descritas no fluxo de trabalho representam o contexto do processo acadêmico. Elas não são etapas adicionais do Kanban: o sistema utiliza exatamente as nove etapas oficiais descritas acima.
+
+Os requisitos funcionais e não funcionais, assim como os detalhes do escopo, estão descritos no arquivo [DOCUMENTO_REQUISITOS.md](DOCUMENTO_REQUISITOS.md).
 
 ## 6. Considerações finais
 
