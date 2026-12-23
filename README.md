@@ -89,13 +89,15 @@ Entre os principais cuidados estão:
 
 A IA deve ser utilizada como uma ferramenta de apoio, e não como substituta do conhecimento, da análise crítica e da responsabilidade dos profissionais.
 
-## 4. Pesquisa de caso real: experiências de desenvolvedores da Green Card S/A
+4. Pesquisa de caso real: experiências de desenvolvedores da Green Card S/A
 
 Para aproximar a discussão teórica da realidade profissional, foram coletados depoimentos de dois desenvolvedores da Green Card S/A sobre a utilização de ferramentas de Inteligência Artificial e automação no desenvolvimento de software.
 
-### 4.1 Experiência com GitHub Copilot e Bitbucket Pipelines
+Metodologia de coleta: As informações foram obtidas por meio de conversas diretas com os profissionais, realizadas pelo Microsoft Teams em 09/12. Foram solicitados relatos sobre suas experiências práticas com ferramentas de IA, produtividade e automação dos processos de desenvolvimento. Os depoimentos representam experiências individuais dos profissionais e não constituem uma pesquisa quantitativa ou uma avaliação institucional da empresa.
 
-Guilherme Rodrigues Mayer relatou sua experiência com o GitHub Copilot, utilizado como ferramenta de *pair programming*. Segundo seu depoimento, a ferramenta proporcionou ganhos de velocidade tanto na escrita de pequenos trechos de código quanto na execução de tarefas maiores.
+4.1 Experiência com GitHub Copilot e Bitbucket Pipelines
+
+Guilherme Rodrigues Mayer relatou sua experiência com o GitHub Copilot, utilizado como ferramenta de pair programming. Segundo seu depoimento, a ferramenta proporcionou ganhos de velocidade tanto na escrita de pequenos trechos de código quanto na execução de tarefas maiores.
 
 O desenvolvedor estimou uma aceleração de aproximadamente 20% a 30% no desenvolvimento durante sua experiência com a ferramenta.
 
@@ -105,15 +107,15 @@ Posteriormente, a equipe adotou o Claude, considerando que o Copilot apresentava
 
 Para os processos de CI/CD, o desenvolvedor informou a utilização do Bitbucket Pipelines, solução da Atlassian que oferece recursos de automação semelhantes aos do GitHub Actions.
 
-### 4.2 Experiência com Claude e Bitbucket Pipelines
+4.2 Experiência com Claude e Bitbucket Pipelines
 
-Gabriel Dutra de Oliveira informou que a equipe utiliza o Claude como alternativa ao GitHub Copilot para apoiar o desenvolvimento assistido por IA, trabalhando também com uma abordagem orientada por especificações (*Spec-Driven*).
+Gabriel Dutra de Oliveira informou que a equipe utiliza o Claude como alternativa ao GitHub Copilot para apoiar o desenvolvimento assistido por IA, trabalhando também com uma abordagem orientada por especificações (Spec-Driven).
 
 Segundo o depoimento, a ferramenta contribui para aumentar a produtividade, auxiliar na compreensão de códigos legados e apoiar a elaboração da documentação técnica dos projetos.
 
 Em relação à automação, informou que a equipe utiliza Bitbucket Pipelines para automatizar processos de construção de imagens dos projetos e deploy nos ambientes.
 
-### 4.3 Análise dos depoimentos
+4.3 Análise dos depoimentos
 
 Os relatos demonstram que a adoção de Inteligência Artificial pode contribuir para a produtividade dos desenvolvedores, especialmente na geração de código, compreensão de sistemas existentes e documentação técnica.
 
