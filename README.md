@@ -161,6 +161,8 @@ O projeto utiliza Python, Streamlit, SQLite, Pytest e GitHub Actions. A document
 
 O GitHub Copilot foi utilizado para analisar a função `validar_mudanca_status()` e propor testes automatizados adicionais em um arquivo separado. A implementação original foi preservada após revisão humana, e os 32 testes originais não foram modificados.
 
+O GitHub Copilot também foi utilizado na análise da função `calcular_linha_ideal_burndown(scope_inicial)`, responsável por gerar os 11 pontos da linha ideal do Burndown. O Copilot analisou a função existente e propôs uma implementação alternativa baseada nos requisitos funcionais. A implementação alternativa foi revisada, mas não incorporada, pois a implementação original já atendia aos requisitos. O Copilot também propôs testes automatizados adicionais, criados exclusivamente no arquivo `Tests/test_burndown_ideal_adicionais.py`. Os 19 testes adicionais foram aprovados, e os 32 testes originais foram preservados sem alterações.
+
 As evidências de utilização do GitHub Copilot estão disponíveis no documento [Evidências de utilização do GitHub Copilot](documentacao/evidencias/Evidencias_Copilot.docx).
 
 As sugestões geradas pela IA foram analisadas e validadas por testes automatizados. A responsabilidade pela revisão e pela confirmação das alterações permanece humana.
@@ -171,7 +173,7 @@ Os testes automatizados cobrem regras de negócio, banco de dados, cadastro comp
 
 O workflow do GitHub Actions é executado em `push` e `pull_request`. Ele utiliza Ubuntu, configura Python 3.13, instala as dependências e executa `python -m pytest -v`.
 
-A última execução validada da suíte, realizada em 23/12/2026, apresentou 248 testes aprovados.
+A última execução validada da suíte, realizada em 23/12/2026, apresentou 267 testes aprovados.
 
 ### 5.3 Escopo do protótipo
 
