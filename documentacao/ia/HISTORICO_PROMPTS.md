@@ -198,6 +198,27 @@ Registrar as interações realizadas com ferramentas de Inteligência Artificial
 
 **Decisão humana:** as propostas do Copilot foram revisadas antes da implementação. A alteração foi limitada à criação do novo arquivo de testes.
 
+## Interação 12 – Geração de implementação alternativa e testes do Burndown com GitHub Copilot
+
+**Ferramenta:** GitHub Copilot.
+
+**Objetivo:** analisar e validar a função `calcular_linha_ideal_burndown(scope_inicial)`, produzir uma implementação alternativa com base nos requisitos funcionais e propor testes automatizados adicionais.
+
+**Prompts utilizados ou síntese dos pedidos:**
+
+1. Solicitar análise da função existente, seus comportamentos e possíveis testes adicionais, sem alterar arquivos.
+2. Solicitar uma implementação independente baseada nos requisitos funcionais, sem copiar o código original e sem alterar arquivos.
+3. Solicitar a proposta de testes automatizados para validar a fórmula, os 11 pontos do Burndown e entradas inválidas.
+4. Após revisão e aprovação humana, solicitar a criação exclusiva de `Tests/test_burndown_ideal_adicionais.py`.
+
+**Resultado:** o Copilot gerou uma implementação alternativa funcionalmente equivalente. Após revisão humana, decidiu-se preservar a implementação original de `regras.py`, pois ela já atendia aos requisitos. O Copilot também propôs e criou testes adicionais em arquivo separado.
+
+**Arquivos envolvidos:** `Tests/test_burndown_ideal_adicionais.py`. A implementação original em `regras.py` não foi modificada.
+
+**Validação:** 19 testes adicionais aprovados isoladamente e 267 testes aprovados na suíte completa com `python -m pytest -q`, em 23/12/2026. Os 32 testes originais foram preservados.
+
+**Decisão humana:** a implementação alternativa gerada não foi incorporada porque a função existente já atendia aos requisitos. Os testes adicionais foram revisados antes da criação e executados com sucesso.
+
 ## 4. Evidências
 
 As evidências já existentes estão reunidas no arquivo [`documentacao/evidencias/Evidencias_Copilot.docx`](documentacao/evidencias/Evidencias_Copilot.docx), que contém registros do uso do GitHub Copilot e da validação do projeto.
