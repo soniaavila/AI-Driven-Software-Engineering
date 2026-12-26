@@ -173,7 +173,7 @@ Os testes automatizados cobrem regras de negócio, banco de dados, cadastro comp
 
 O workflow do GitHub Actions é executado em `push` e `pull_request`. Ele utiliza Ubuntu, configura Python 3.13, instala as dependências e executa `python -m pytest -v`.
 
-A última execução validada da suíte, realizada em 23/12/2026, apresentou 267 testes aprovados.
+Em 25/12/2026, a suíte completa de testes apresentou 358 testes aprovados, incluindo os testes complementares de validação das transições de status.
 
 ### 5.3 Escopo do protótipo
 
