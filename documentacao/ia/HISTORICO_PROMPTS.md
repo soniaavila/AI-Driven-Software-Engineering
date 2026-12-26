@@ -219,6 +219,31 @@ Registrar as interações realizadas com ferramentas de Inteligência Artificial
 
 **Decisão humana:** a implementação alternativa gerada não foi incorporada porque a função existente já atendia aos requisitos. Os testes adicionais foram revisados antes da criação e executados com sucesso.
 
+## Interação 13 – Implementação aprovada de `validar_mudanca_status()` com GitHub Copilot
+
+**Ferramenta:** GitHub Copilot.
+
+**Data:** 25/12/2026.
+
+**Objetivo:** analisar a função existente `validar_mudanca_status()`, propor uma implementação independente baseada nos requisitos funcionais do Kanban e incorporá-la após revisão e aprovação humana.
+
+**Prompts utilizados ou síntese dos pedidos:**
+
+1. Solicitar a análise da função existente e uma proposta de implementação independente, baseada exclusivamente nos requisitos funcionais do fluxo, sem alterar arquivos.
+2. Solicitar uma proposta de testes automatizados em Pytest para cobrir as oito transições válidas, saltos, retornos, permanência na mesma etapa, status inexistentes, entradas inválidas e avanço a partir de Deploy.
+3. Após revisão e aprovação humana, solicitar a criação exclusiva de `Tests/test_validar_mudanca_status_proposta.py`.
+4. Solicitar a implementação aprovada em `regras.py`, alterando exclusivamente o corpo de `validar_mudanca_status()`.
+
+**Resultado:** o Copilot analisou a função existente e propôs uma implementação independente baseada nos requisitos funcionais. A proposta foi revisada e aprovada antes da implementação. A versão aprovada foi incorporada exclusivamente ao corpo de `validar_mudanca_status()` em `regras.py`, mantendo as oito transições sequenciais válidas e rejeitando saltos, retornos, permanência na mesma etapa, status inexistentes e entradas inválidas.
+
+A exceção de devolução de Testes para Desenvolvimento por bug permanece na função separada `validar_devolucao_testes()`, sem alteração. O Copilot criou `Tests/test_validar_mudanca_status_proposta.py`, com 91 testes complementares.
+
+**Arquivos envolvidos:** `regras.py` e `Tests/test_validar_mudanca_status_proposta.py`.
+
+**Validação:** os 91 testes complementares passaram isoladamente. A suíte completa passou com 358 testes aprovados. Os 32 testes originais de `Tests/test_regras.py` foram preservados.
+
+**Decisão humana:** a decisão final de implementação foi revisada e autorizada pela responsável pelo projeto. A alteração foi limitada ao corpo da função `validar_mudanca_status()`, sem alterações nos testes originais ou em outras funções.
+
 ## 4. Evidências
 
 As evidências já existentes estão reunidas no arquivo [`documentacao/evidencias/Evidencias_Copilot.docx`](documentacao/evidencias/Evidencias_Copilot.docx), que contém registros do uso do GitHub Copilot e da validação do projeto.
