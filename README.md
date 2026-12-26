@@ -275,3 +275,37 @@ Entretanto, produtividade não deve ser avaliada apenas pela velocidade de produ
 O Conecta busca aplicar esses conceitos em um protótipo que represente o acompanhamento de demandas de TI, demonstrando como organização, automação, testes e Inteligência Artificial podem trabalhar em conjunto.
 
 O principal aprendizado é que a IA deve trabalhar em parceria com os profissionais, potencializando suas capacidades e contribuindo para um processo de desenvolvimento mais eficiente, organizado e responsável.
+
+## 8. Referências
+
+### Artigos científicos
+
+IGNÁCIO, Andrew Carvalho; OLIVEIRA, Lucas da Silva; FRANCEZ, Marcos Paulo Moraes. **Eficiência do uso da inteligência artificial no desenvolvimento de software**. *Advances in Global Innovation & Technology*, v. 2, n. 2, p. 6–16, mar. 2024. DOI: https://doi.org/10.29327/2384439.2.2-1. Disponível em: https://revista.fateczl.edu.br/index.php/git/article/view/69.
+
+### Livros
+
+PRESSMAN, Roger S.; MAXIM, Bruce R. **Engenharia de software: uma abordagem profissional**. 9. ed. Porto Alegre: AMGH, 2021.
+
+### Documentação técnica e guias
+
+GITHUB. **How to use GitHub Copilot for writing and explaining tests**. GitHub Features. Disponível em: https://github.com/features/copilot#writing-and-explaining-tests.
+
+GITHUB. **Building and testing Python**. GitHub Docs. Disponível em: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python.
+
+PYTHON SOFTWARE FOUNDATION. **Python 3 Documentation**. Disponível em: https://docs.python.org/3/.
+
+STREAMLIT. **Streamlit Documentation**. Disponível em: https://docs.streamlit.io/.
+
+PYTEST. **pytest Documentation**. Disponível em: https://docs.pytest.org/en/stable/.
+
+FOWLER, Martin. **Test Coverage**. 17 abr. 2012. Disponível em: https://martinfowler.com/bliki/TestCoverage.html.
+
+### Vídeos e podcasts
+
+DOGCODE. **GitHub Actions do Zero e na Prática**. YouTube. Disponível em: https://www.youtube.com/watch?v=MIVx1qniNKY.
+
+ALURA. **IA para Devs: “Quando melhor dev você é, melhor você guia a IA”**. Hipsters.Talks, episódio 3. Participantes: Paulo Silveira e Sérgio Lopes. 4 set. 2025. Disponível em: https://www.alura.com.br/podcast/hipsterstech-ia-para-devs-quando-melhor-dev-voce-e-melhor-voce-guia-a-ia-ft-sergio-lopes-hipsters-talks-03-a9797.
+
+### Materiais didáticos
+
+UNIFECAF. **AI-Driven Software Engineering**. Unidade 1, Aula 1; Unidade 2, Aulas 5 e 6. Material didático da disciplina, 2026.
