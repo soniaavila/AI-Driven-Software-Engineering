@@ -185,7 +185,84 @@ As 14 atividades descritas no fluxo de trabalho representam o contexto do proces
 
 Os requisitos funcionais e não funcionais, assim como os detalhes do escopo, estão descritos no arquivo [DOCUMENTO_REQUISITOS.md](DOCUMENTO_REQUISITOS.md).
 
-## 6. Considerações finais
+## 6. Como executar o Conecta
+
+Esta seção apresenta as instruções para instalar as dependências, iniciar a aplicação e acessar o Conecta pelo navegador.
+
+### 6.1 Pré-requisitos
+
+Para executar o projeto, é necessário ter instalado:
+
+- Python 3.13.
+- Git.
+
+### 6.2 Obter o projeto
+
+Abra o terminal e execute:
+
+```powershell
+git clone https://github.com/soniaavila/AI-Driven-Software-Engineering.git
+```
+
+Entre na pasta criada:
+
+```powershell
+cd AI-Driven-Software-Engineering
+```
+
+### 6.3 Criar e ativar o ambiente virtual
+
+Crie o ambiente virtual:
+
+```powershell
+python -m venv .venv
+```
+
+Ative o ambiente virtual no Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 6.4 Instalar as dependências
+
+Com o ambiente virtual ativado, instale as dependências:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 6.5 Iniciar a aplicação
+
+Execute o comando:
+
+```powershell
+python -m streamlit run app.py
+```
+
+O Streamlit iniciará o servidor local e disponibilizará a aplicação no navegador.
+
+Acesse o endereço:
+
+```text
+http://localhost:8501
+```
+
+### 6.6 Encerrar a aplicação
+
+Para encerrar a execução, volte ao terminal onde o Streamlit está rodando e pressione `Ctrl + C`.
+
+### 6.7 Executar os testes automatizados
+
+Para executar a suíte de testes do projeto, utilize:
+
+```powershell
+python -m pytest Tests/ -v
+```
+
+O resultado da execução será apresentado no terminal, indicando os testes aprovados e eventuais falhas.
+
+## 7. Considerações finais
 
 A Inteligência Artificial representa uma evolução importante na Engenharia de Software, ampliando as possibilidades de automação e apoio às equipes de desenvolvimento.
 
