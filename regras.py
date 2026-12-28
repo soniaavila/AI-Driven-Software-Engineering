@@ -2,6 +2,25 @@
 
 from datetime import date, datetime, time, timedelta, timezone
 
+# USO DE INTELIGÊNCIA ARTIFICIAL – GITHUB COPILOT
+#
+# A implementação desta função contou com o apoio do GitHub Copilot.
+#
+# Síntese do prompt utilizado:
+# Solicitar ao Copilot a análise da função existente e a proposta de uma
+# implementação independente, baseada nos requisitos funcionais do fluxo
+# Kanban, permitindo somente o avanço para a etapa imediatamente seguinte.
+# A proposta deveria rejeitar saltos, retornos, permanência na mesma etapa,
+# status inexistentes e entradas inválidas.
+#
+# Após revisão e aprovação humana, foi solicitada a implementação da
+# proposta, com alteração restrita ao corpo desta função.
+#
+# A implementação foi validada com testes automatizados: 91 testes
+# complementares aprovados e 358 testes aprovados na suíte completa.
+#
+# A decisão final de incorporar a implementação foi da responsável
+# pelo projeto.
 
 def validar_mudanca_status(status_atual, novo_status):
     """Valida se uma demanda pode avançar para a próxima etapa.
