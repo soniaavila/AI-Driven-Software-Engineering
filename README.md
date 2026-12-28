@@ -14,26 +14,27 @@ O Conecta busca representar um processo de trabalho mais organizado, oferecendo 
 
 ## 2. Análise do problema
 
-Equipes de desenvolvimento de software precisam lidar diariamente com diferentes solicitações, prioridades, prazos e atividades. Nesse cenário, acompanhar o andamento das demandas e manter a comunicação entre as áreas é fundamental.
+O cenário do desafio apresenta uma empresa em rápido crescimento que desenvolve uma ferramenta de colaboração online. Após uma campanha de marketing que prometeu novas funcionalidades, no último trimestre, a equipe de engenharia passou a ter dificuldade para cumprir o roadmap com a qualidade esperada: quando prioriza a velocidade, os testes diminuem e os bugs aumentam; quando prioriza testes e revisões, as entregas atrasam.
 
-Entre os desafios relacionados ao desenvolvimento de software, destacam-se:
+Entre os principais problemas identificados no cenário, destacam-se:
 
-- Repetição de atividades durante o desenvolvimento.
-- Tempo elevado para escrever histórias e documentações.
-- Dificuldade de compreender códigos existentes.
-- Baixa cobertura de testes automatizados.
-- Demora na identificação de erros.
-- Falta de padronização entre os desenvolvedores.
-- Dependência de processos manuais para validação e entrega.
-- Necessidade de acompanhar as demandas e suas respectivas etapas.
+- **Equilíbrio entre velocidade e qualidade:** existe a necessidade de acelerar as entregas, mantendo a confiabilidade e a qualidade do software.
+- **Diferentes níveis de experiência:** a equipe conta com profissionais de níveis júnior e pleno, o que exige colaboração, compartilhamento de conhecimento e padronização das práticas de desenvolvimento.
+- **Desenvolvimento lento:** muito tempo é gasto com código repetitivo para criar componentes, endpoints e classes.
+- **Baixa cobertura de testes automatizados:** a equipe considera a escrita de testes uma atividade demorada e pouco gratificante, o que pode levar à redução da sua prioridade durante o desenvolvimento e dificultar a identificação antecipada de falhas.
+- **Code review como gargalo:** a concentração das revisões em determinadas pessoas pode aumentar o tempo de espera para aprovação das alterações.
+- **Identificação tardia de bugs:** erros descobertos somente em etapas posteriores do desenvolvimento podem gerar retrabalho, atrasos e maior custo de correção.
+- **Inconsistência no código:** diferenças nas formas de implementação podem dificultar a manutenção, a compreensão e a evolução do sistema.
 
-Tradicionalmente, diversas atividades do desenvolvimento eram realizadas manualmente, desde a análise das necessidades do negócio, elaboração das histórias de usuário e definição dos fluxos até a programação, documentação e testes.
+Esses problemas demonstram que a produtividade não depende apenas da velocidade com que o código é escrito, mas também da organização do processo, da qualidade das implementações e da capacidade de identificar falhas antecipadamente.
 
-Com a evolução das ferramentas de Inteligência Artificial, esse cenário vem se transformando. Atualmente, a IA pode apoiar diferentes etapas do ciclo de desenvolvimento, proporcionando mais agilidade, clareza e produtividade.
+Nesse contexto, ferramentas de Inteligência Artificial podem contribuir em diferentes etapas do desenvolvimento. O GitHub Copilot pode auxiliar os profissionais na compreensão do código existente, na elaboração de funções, na criação de componentes, endpoints e classes, na padronização de implementações e na criação de testes automatizados. Dessa forma, pode reduzir atividades repetitivas e apoiar tanto profissionais em início de carreira quanto desenvolvedores mais experientes.
 
-Entretanto, a geração automática de conteúdo ou código não garante que a solução esteja correta, segura ou adequada às necessidades do negócio.
+O GitHub Actions, por sua vez, permite automatizar a execução dos testes sempre que alterações são enviadas ao repositório. Essa prática ajuda a identificar falhas antes que as mudanças avancem no processo, oferecendo um retorno mais rápido à equipe e reduzindo a dependência de verificações exclusivamente manuais.
 
-Por isso, é necessário manter a participação dos profissionais em todas as etapas, realizando análises, revisões, testes e validações.
+A combinação dessas ferramentas pode contribuir para diminuir o retrabalho, melhorar a consistência do código e tornar o processo de desenvolvimento mais eficiente. Entretanto, a utilização da IA não elimina a necessidade de revisão humana, análise crítica e validação das regras de negócio.
+
+Portanto, o desafio consiste em utilizar a Inteligência Artificial e a automação como recursos de apoio para equilibrar produtividade e qualidade, mantendo os profissionais responsáveis pelas decisões técnicas e pela confiabilidade das entregas.
 
 ## 3. O papel da Inteligência Artificial no ciclo de desenvolvimento de software
 
@@ -63,6 +64,10 @@ Essa aplicação contribui para ampliar a cobertura de testes e identificar prob
 
 Ferramentas como Pytest permitem executar testes automatizados em projetos Python, enquanto a IA pode auxiliar na elaboração e manutenção desses testes.
 
+Entretanto, é importante destacar que uma cobertura elevada de testes não garante, isoladamente, a qualidade dos testes. Conforme a discussão apresentada por Martin Fowler em seu artigo *Test Coverage*, a cobertura deve ser interpretada como uma métrica de apoio, e não como uma comprovação de que todos os comportamentos importantes foram devidamente validados.
+
+Por isso, além de acompanhar a cobertura, é necessário avaliar se os testes verificam comportamentos relevantes, regras de negócio, condições de erro e resultados esperados.
+
 ### 3.4 Automação e CI/CD
 
 A integração e a entrega contínuas, conhecidas como CI/CD, permitem automatizar etapas do processo de desenvolvimento, como execução de testes, construção de aplicações e preparação de versões para implantação.
@@ -89,15 +94,15 @@ Entre os principais cuidados estão:
 
 A IA deve ser utilizada como uma ferramenta de apoio, e não como substituta do conhecimento, da análise crítica e da responsabilidade dos profissionais.
 
-## 4. Pesquisa de caso real: experiências de desenvolvedores da Green Card S/A
+## 4. Pesquisa de caso real: experiências de desenvolvedores de uma empresa do setor de benefícios
 
-Para aproximar a discussão teórica da realidade profissional, foram coletados depoimentos de dois desenvolvedores da Green Card S/A sobre a utilização de ferramentas de Inteligência Artificial e automação no desenvolvimento de software.
+Para aproximar a discussão teórica da realidade profissional, foram coletados depoimentos de dois desenvolvedores de uma empresa do setor de benefícios sobre a utilização de ferramentas de Inteligência Artificial e automação no desenvolvimento de software.
 
-Metodologia de coleta: As informações foram obtidas por meio de conversas diretas com os profissionais, realizadas pelo Microsoft Teams em 09/12/2026. Foram solicitados relatos sobre suas experiências práticas com ferramentas de IA, produtividade e automação dos processos de desenvolvimento. Os depoimentos representam experiências individuais dos profissionais e não constituem uma pesquisa quantitativa ou uma avaliação institucional da empresa.
+**Metodologia de coleta:** as informações foram obtidas por meio de conversas diretas com os profissionais, realizadas pelo Microsoft Teams em 09/12/2026. Foram solicitados relatos sobre suas experiências práticas com ferramentas de IA, produtividade e automação dos processos de desenvolvimento. Os depoimentos representam experiências individuais dos profissionais e não constituem uma pesquisa quantitativa ou uma avaliação institucional da empresa. Os nomes dos profissionais e da organização foram preservados nesta versão por privacidade.
 
 ### 4.1 Experiência com GitHub Copilot e Bitbucket Pipelines
 
-Guilherme Rodrigues Mayer relatou sua experiência com o GitHub Copilot, utilizado como ferramenta de *pair programming*. Segundo seu depoimento, a ferramenta proporcionou ganhos de velocidade tanto na escrita de pequenos trechos de código quanto na execução de tarefas maiores.
+O primeiro desenvolvedor relatou sua experiência com o GitHub Copilot, utilizado como ferramenta de *pair programming*. Segundo seu depoimento, a ferramenta proporcionou ganhos de velocidade tanto na escrita de pequenos trechos de código quanto na execução de tarefas maiores.
 
 O desenvolvedor estimou uma aceleração de aproximadamente 20% a 30% no desenvolvimento durante sua experiência com a ferramenta.
 
@@ -109,7 +114,7 @@ Para os processos de CI/CD, o desenvolvedor informou a utilização do Bitbucket
 
 ### 4.2 Experiência com Claude e Bitbucket Pipelines
 
-Gabriel Dutra de Oliveira informou que a equipe utiliza o Claude como alternativa ao GitHub Copilot para apoiar o desenvolvimento assistido por IA, trabalhando também com uma abordagem orientada por especificações (*Spec-Driven*).
+O segundo desenvolvedor informou que a equipe utiliza o Claude como alternativa ao GitHub Copilot para apoiar o desenvolvimento assistido por IA, trabalhando também com uma abordagem orientada por especificações (*Spec-Driven*).
 
 Segundo o depoimento, a ferramenta contribui para aumentar a produtividade, auxiliar na compreensão de códigos legados e apoiar a elaboração da documentação técnica dos projetos.
 
@@ -123,7 +128,7 @@ Também evidenciam que a escolha das ferramentas depende das necessidades da equ
 
 Outro ponto importante é a automação dos processos de build e deploy. Embora os profissionais utilizem Bitbucket Pipelines em vez de GitHub Actions, os relatos demonstram a aplicação prática de conceitos de CI/CD.
 
-O depoimento de Guilherme apresenta uma estimativa de ganho de velocidade entre 20% e 30% em sua experiência com GitHub Copilot. Esse resultado é um relato individual, não uma medição independente de produtividade da empresa.
+O primeiro depoimento apresenta uma estimativa de ganho de velocidade entre 20% e 30% na experiência com GitHub Copilot. Esse resultado é um relato individual, não uma medição independente de produtividade da empresa.
 
 Os depoimentos reforçam que a tecnologia pode apoiar o trabalho dos profissionais, mas a qualidade das entregas depende também de análise, conhecimento técnico, revisão e validação humana.
 
@@ -157,9 +162,13 @@ A aplicação também apresenta histórico das movimentações das demandas e hi
 
 ### 5.1 Aplicação dos conceitos de IA no Conecta
 
-O projeto utiliza Python, Streamlit, SQLite, Pytest e GitHub Actions. A documentação do projeto registra o uso do GitHub Copilot para análise do código e criação ou ampliação de testes automatizados, além do uso do ChatGPT para planejamento, requisitos e elaboração de prompts.
+O projeto utiliza Python, Streamlit, SQLite, Pytest e GitHub Actions. A documentação do projeto registra o uso do GitHub Copilot para análise do código, apoio à implementação de funções e criação ou ampliação de testes automatizados, além do uso do ChatGPT para planejamento, requisitos e elaboração de prompts.
 
-O GitHub Copilot foi utilizado para analisar a função `validar_mudanca_status()` e propor testes automatizados adicionais em um arquivo separado. A implementação original foi preservada após revisão humana, e os 32 testes originais não foram modificados.
+O GitHub Copilot foi utilizado para analisar a função `validar_mudanca_status()`, propor uma implementação independente e sugerir testes automatizados adicionais. Após revisão e aprovação humana, a implementação proposta foi incorporada ao corpo da função em `regras.py`, em 25/12/2026.
+
+A função valida as transições entre as etapas do Kanban, permitindo somente o avanço para a etapa imediatamente seguinte e rejeitando saltos, retornos, permanência na mesma etapa, status inexistentes e entradas inválidas. A exceção de devolução de Testes para Desenvolvimento por bug permanece tratada em uma função separada.
+
+O Copilot também apoiou a criação do arquivo `Tests/test_validar_mudanca_status_proposta.py`, contendo 91 testes complementares. Os testes originais de `Tests/test_regras.py` foram preservados.
 
 O GitHub Copilot também foi utilizado na análise da função `calcular_linha_ideal_burndown(scope_inicial)`, responsável por gerar os 11 pontos da linha ideal do Burndown. O Copilot analisou a função existente e propôs uma implementação alternativa baseada nos requisitos funcionais. A implementação alternativa foi revisada, mas não incorporada, pois a implementação original já atendia aos requisitos. O Copilot também propôs testes automatizados adicionais, criados exclusivamente no arquivo `Tests/test_burndown_ideal_adicionais.py`. Os 19 testes adicionais foram aprovados, e os 32 testes originais foram preservados sem alterações.
 
@@ -173,7 +182,7 @@ Os testes automatizados cobrem regras de negócio, banco de dados, cadastro comp
 
 O workflow do GitHub Actions é executado em `push` e `pull_request`. Ele utiliza Ubuntu, configura Python 3.13, instala as dependências e executa `python -m pytest -v`.
 
-Em 25/12/2026, a suíte completa de testes apresentou 358 testes aprovados, incluindo os testes complementares de validação das transições de status.
+Em 27/12/2026, a suíte completa de testes apresentou **358 testes aprovados**, sem falhas, na execução local do projeto.
 
 ### 5.3 Escopo do protótipo
 
