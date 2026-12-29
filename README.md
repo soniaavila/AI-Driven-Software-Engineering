@@ -182,9 +182,17 @@ Os testes automatizados cobrem regras de negócio, banco de dados, cadastro comp
 
 O workflow do GitHub Actions é executado em `push` e `pull_request`. Ele utiliza Ubuntu, configura Python 3.13, instala as dependências e executa `python -m pytest -v`.
 
-Em 27/12/2026, a suíte completa de testes apresentou **358 testes aprovados**, sem falhas, na execução local do projeto.
+Em 28/12/2026, a suíte completa de testes apresentou **358 testes aprovados, sem falhas, em 17,33 segundos**, na execução local do projeto.
 
-### 5.3 Escopo do protótipo
+### 5.3 Arquitetura e persistência de dados
+
+O Conecta utiliza SQLite para armazenar as demandas, o histórico de movimentações e as informações das Sprints. A camada de persistência está organizada no arquivo `database.py`, responsável pela criação e manutenção das tabelas, execução das operações de cadastro, consulta e atualização, além do gerenciamento dos dados do Burndown.
+
+As operações utilizam consultas SQL parametrizadas, controle de transações e restrições de integridade referencial, contribuindo para a consistência dos dados. O projeto também contempla mecanismos de migração e recuperação de registros, evitando a perda de informações em situações de conflito.
+
+Essa organização separa as regras de negócio da camada de acesso aos dados, facilitando a manutenção, os testes automatizados e a evolução da aplicação.
+
+### 5.4 Escopo do protótipo
 
 O Conecta é um protótipo acadêmico. Não há integração real com Freshdesk ou Jira, nem deploy em ambientes corporativos.
 
